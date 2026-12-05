@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需要定想要？接力大比拼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 課室遊戲節目，熱鬧但清楚，小二學生一眼看懂
+   IDEA: 電視問答節目的對戰台：紅隊、藍隊各佔半個螢幕
+   PICTURE: 每邊一張大物品卡，下面兩個大按鈕
+   COLOUR and TYPE: 暖白底，紅隊 #E4572E、藍隊 #2F80C9，需要=綠、想要=紫；Noto Sans TC 900
+   LAYOUT: 頂部計分條，下面左右對半，觸控按鈕佔每邊下方約四分之一 */
+:root{color-scheme:light;--bg:#FFF6E8;--ink:#23324A;--red:#E4572E;--redd:#B43A17;--blue:#2F80C9;--blued:#1C5B96;--need:#1F8A5B;--want:#7A4FB3;--card:#FFFDF8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.4 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{height:11vh;display:flex;align-items:center;justify-content:space-between;padding:0 2.2vw;background:var(--ink);color:#FFF6E8}
+.top h1{margin:0;font-size:clamp(20px,3.2vw,52px);font-weight:900;letter-spacing:.02em}
+.tools{display:flex;gap:1vw}
+.tool{font:inherit;font-size:clamp(14px,1.5vw,24px);color:#FFF6E8;background:transparent;border:3px solid #FFF6E8;border-radius:999px;padding:.4em 1.1em;cursor:pointer;min-height:44px}
+.tool:focus-visible{outline:4px solid #FFD166;outline-offset:2px}
+.arena{height:89vh;display:grid;grid-template-columns:1fr 1fr}
+.side{position:relative;display:flex;flex-direction:column;gap:1.6vh;padding:2vh 2vw 2.4vh;overflow:hidden}
+.side.red{background:linear-gradient(#FDE4DB,#FFF6E8 40%)}
+.side.blue{background:linear-gradient(#DCEBF8,#FFF6E8 40%);border-left:6px solid var(--ink)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:1vw}
+.tname{font-size:clamp(22px,3.2vw,54px);font-weight:900;color:#fff;border-radius:999px;padding:.05em .8em}
+.red .tname{background:var(--red)}.blue .tname{background:var(--blue)}
+.stats{display:flex;gap:1.2vw;font-size:clamp(14px,1.6vw,26px)}
+.stat b{font-family:'Fredoka','Noto Sans TC',sans-serif;font-size:1.5em;margin-left:.2em}
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:.5vw}
+.dot{height:1.4vh;min-height:8px;border-radius:999px;background:#E3D9C8;transition:background .3s}
+.red .dot.on{background:var(--red)}.blue .dot.on{background:var(--blue)}
+.card{flex:1;background:var(--card);border:6px solid var(--ink);border-radius:3vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;box-shadow:0 1.2vh 0 rgba(35,50,74,.18);position:relative}
+.card svg{width:min(26vh,20vw);height:min(26vh,20vw)}
+.iname{font-size:clamp(22px,3.4vw,58px);font-weight:900;text-align:center;line-height:1.2;padding:0 1vw}
+.card.shake{animation:shake .45s}
+.card.good{animation:pop .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@keyframes pop{50%{transform:scale(1.05)}}
+.flag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:2.4vw;font-size:clamp(28px,4.4vw,76px);font-weight:900;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
+.flag.ok{background:rgba(31,138,91,.92)}.flag.no{background:rgba(180,38,30,.92)}
+.flag.show{opacity:1}
+.btns{height:24vh;display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}
+.ans{font:inherit;font-size:clamp(30px,5vw,88px);font-weight:900;color:#fff;border:0;border-radius:2.4vw;cursor:pointer;box-shadow:0 1.1vh 0 rgba(0,0,0,.25);touch-action:manipulation}
+.ans.need{background:var(--need)}.ans.want{background:var(--want)}
+.ans:active{transform:translateY(.8vh);box-shadow:0 .3vh 0 rgba(0,0,0,.25)}
+.ans:disabled{filter:grayscale(.6) opacity(.55)}
+.ans:focus-visible{outline:5px solid #FFD166;outline-offset:3px}
+.lock{position:absolute;left:2vw;right:2vw;bottom:2.4vh;height:24vh;border-radius:2.4vw;background:rgba(35,50,74,.82);color:#fff;display:none;align-items:center;justify-content:center;font-size:clamp(22px,3vw,50px);font-weight:900}
+.lock.show{display:flex}
+.done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:rgba(255,246,232,.94);font-size:clamp(28px,4vw,70px);font-weight:900;text-align:center}
+.done.show{display:flex}
+.done small{font-size:.5em;font-weight:700}
+</style>
+<header class="top">
+<h1>需要定想要？接力大比拼</h1>
+<div class="tools"><button class="tool" id="fsBtn" type="button">全螢幕</button><button class="tool" id="endBtn" type="button">結束比賽</button><button class="tool" id="resetBtn" type="button">重新開始</button></div>
+</header>
+<main class="arena">
+<section class="side red" id="sideR" aria-label="紅隊">
+<div class="thead"><span class="tname">紅隊</span><div class="stats"><span class="stat">答對<b class="sc">0</b>/12</span><span class="stat">答錯<b class="er">0</b></span><span class="stat">時間<b class="tm">0</b>秒</span></div></div>
+<div class="dots"></div>
+<div class="card"><div class="pic"></div><p class="iname">準備</p><div class="flag"></div></div>
+<div class="btns"><button class="ans need" type="button" data-a="need">需要</button><button class="ans want" type="button" data-a="want">想要</button></div>
+<div class="lock">答錯了！等一等…</div>
+<div class="done"></div>
+</section>
+<section class="side blue" id="sideB" aria-label="藍隊">
+<div class="thead"><span class="tname">藍隊</span><div class="stats"><span class="stat">答對<b class="sc">0</b>/12</span><span class="stat">答錯<b class="er">0</b></span><span class="stat">時間<b class="tm">0</b>秒</span></div></div>
+<div class="dots"></div>
+<div class="card"><div class="pic"></div><p class="iname">準備</p><div class="flag"></div></div>
+<div class="btns"><button class="ans need" type="button" data-a="need">需要</button><button class="ans want" type="button" data-a="want">想要</button></div>
+<div class="lock">答錯了！等一等…</div>
+<div class="done"></div>
+</section>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;background:rgba(35,50,74,.9);display:flex;align-items:center;justify-content:center;z-index:5}
+.overlay[hidden]{display:none}
+.panel{background:var(--bg);border-radius:3vw;padding:4vh 4vw;width:min(1100px,92vw);max-height:92vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:2.2vh;align-items:center}
+.panel h2{margin:0;font-size:clamp(28px,4vw,68px);font-weight:900}
+.rules{margin:0;padding:0;list-style:none;font-size:clamp(17px,1.9vw,32px);line-height:1.6;text-align:left}
+.rules li::before{content:"★ ";color:#E9A21F}
+.big{font:inherit;font-size:clamp(26px,3.4vw,60px);font-weight:900;color:#fff;background:var(--need);border:0;border-radius:999px;padding:.35em 1.6em;cursor:pointer;box-shadow:0 1vh 0 rgba(0,0,0,.25);min-height:60px}
+.big.alt{background:var(--ink)}
+.big:focus-visible{outline:5px solid #FFD166;outline-offset:3px}
+.count{font-family:'Fredoka','Noto Sans TC',sans-serif;font-size:clamp(120px,22vw,360px);color:#FFF6E8;font-weight:700;animation:pop .9s}
+.win{font-size:clamp(34px,5vw,90px);font-weight:900}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:2vw;width:100%}
+.rcard{border-radius:2vw;padding:2vh 2vw;color:#fff;font-size:clamp(17px,2vw,34px)}
+.rcard.r{background:var(--red)}.rcard.b{background:var(--blue)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:2vw;width:100%;text-align:left}
+.kcol{border-radius:2vw;padding:1.6vh 2vw;background:var(--card);border:4px solid}
+.kcol.n{border-color:var(--need)}.kcol.w{border-color:var(--want)}
+.kcol h3{margin:0 0 .6vh;font-size:clamp(20px,2.4vw,40px)}
+.kcol.n h3{color:var(--need)}.kcol.w h3{color:var(--want)}
+.kcol p{margin:0;font-size:clamp(16px,1.8vw,30px);line-height:1.6}
+.row{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
+</style>
+<div class="overlay" id="startOv">
+<div class="panel">
+<h2>需要定想要？接力大比拼</h2>
+<ul class="rules">
+<li>紅隊用左邊，藍隊用右邊。每隊有 12 張物品卡。</li>
+<li>每位同學出來答一張：按「需要」或「想要」，答完換下一位。</li>
+<li>答錯了要停 2 秒，再答同一張卡。</li>
+<li>最快答完 12 張的隊伍勝出！</li>
+</ul>
+<button class="big" id="goBtn" type="button">開始！</button>
+</div>
+</div>
+<div class="overlay" id="countOv" hidden><div class="count" id="countN">3</div></div>
+<div class="overlay" id="endOv" hidden>
+<div class="panel">
+<p class="win" id="winTxt"></p>
+<div class="res" id="resBox"></div>
+<div class="keys" id="keyBox" hidden></div>
+<div class="row"><button class="big alt" id="keyBtn" type="button">看答案</button><button class="big" id="againBtn" type="button">再玩一次</button></div>
+</div>
+</div>
+
+<script>
+{
+const S='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+const ITEMS=[
+{n:'三文治早餐',a:'need',s:S+'<path d="M12 70 L50 22 L88 70Z" fill="#F4D7A1" stroke="#B9803A" stroke-width="4"/><path d="M18 66 L82 66" stroke="#6BBF59" stroke-width="7"/><path d="M22 58 L78 58" stroke="#E95D4F" stroke-width="6"/><path d="M12 70 L88 70 L88 78 L12 78Z" fill="#F4D7A1" stroke="#B9803A" stroke-width="4"/></svg>'},
+{n:'食水',a:'need',s:S+'<rect x="36" y="10" width="28" height="12" rx="3" fill="#2F80C9"/><path d="M32 24 h36 v62 a6 6 0 0 1 -6 6 h-24 a6 6 0 0 1 -6 -6z" fill="#CDEBFA" stroke="#2F80C9" stroke-width="4"/><path d="M34 50 h32 v34 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4z" fill="#7CC4EE"/></svg>'},
+{n:'校服',a:'need',s:S+'<path d="M32 14 L50 22 L68 14 L90 30 L80 46 L70 40 L70 88 L30 88 L30 40 L20 46 L10 30Z" fill="#FFFFFF" stroke="#23324A" stroke-width="4" stroke-linejoin="round"/><path d="M40 16 L50 32 L60 16" fill="none" stroke="#2F80C9" stroke-width="5"/><circle cx="50" cy="48" r="3" fill="#23324A"/><circle cx="50" cy="62" r="3" fill="#23324A"/><circle cx="50" cy="76" r="3" fill="#23324A"/></svg>'},
+{n:'牙刷',a:'need',s:S+'<rect x="12" y="58" width="62" height="12" rx="6" transform="rotate(-30 43 64)" fill="#2F80C9"/><rect x="62" y="22" width="22" height="16" rx="4" transform="rotate(-30 73 30)" fill="#FFFFFF" stroke="#23324A" stroke-width="3"/><path d="M64 18 l4 -8 M71 14 l4 -8 M78 10 l4 -8" stroke="#7CC4EE" stroke-width="4" stroke-linecap="round"/></svg>'},
+{n:'做功課用的鉛筆',a:'need',s:S+'<g transform="rotate(-40 50 50)"><rect x="14" y="42" width="58" height="16" fill="#F2C94C" stroke="#B9803A" stroke-width="3"/><rect x="8" y="42" width="8" height="16" fill="#E98AA5"/><path d="M72 42 L90 50 L72 58Z" fill="#F4D7A1" stroke="#B9803A" stroke-width="3"/><path d="M84 47 L90 50 L84 53Z" fill="#23324A"/></g></svg>'},
+{n:'不合穿要換的校鞋',a:'need',s:S+'<path d="M10 70 C10 50 24 44 34 44 L46 30 L60 38 C62 52 76 56 90 60 L90 76 L10 76Z" fill="#23324A"/><path d="M10 76 L90 76 L90 82 L10 82Z" fill="#8A93A3"/><path d="M44 40 l10 6 M40 46 l10 6" stroke="#FFF6E8" stroke-width="3"/></svg>'},
+{n:'扭蛋玩具',a:'want',s:S+'<circle cx="50" cy="50" r="34" fill="#FFFFFF" stroke="#23324A" stroke-width="4"/><path d="M16 50 a34 34 0 0 1 68 0z" fill="#E4572E"/><path d="M16 50 h68" stroke="#23324A" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#F2C94C" stroke="#23324A" stroke-width="3"/></svg>'},
+{n:'新款閃燈手錶',a:'want',s:S+'<rect x="38" y="6" width="24" height="88" rx="8" fill="#7A4FB3"/><circle cx="50" cy="50" r="24" fill="#23324A"/><circle cx="50" cy="50" r="18" fill="#7CE0F2"/><path d="M50 50 V38 M50 50 H59" stroke="#23324A" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="30" r="4" fill="#F2C94C"/><circle cx="80" cy="26" r="4" fill="#F2C94C"/><circle cx="82" cy="72" r="4" fill="#E98AA5"/></svg>'},
+{n:'卡通貼紙',a:'want',s:S+'<rect x="14" y="14" width="72" height="72" rx="10" fill="#FFFFFF" stroke="#23324A" stroke-width="4"/><path d="M34 22 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2z" fill="#F2C94C"/><circle cx="66" cy="38" r="11" fill="#E98AA5"/><path d="M30 74 a10 10 0 0 1 20 0z" fill="#7CC4EE"/><circle cx="66" cy="68" r="10" fill="#6BBF59"/></svg>'},
+{n:'糖果',a:'want',s:S+'<path d="M30 50 L10 34 L12 66Z" fill="#E98AA5"/><path d="M70 50 L90 34 L88 66Z" fill="#E98AA5"/><ellipse cx="50" cy="50" rx="24" ry="18" fill="#E4572E"/><path d="M36 40 q14 20 28 0" stroke="#FFFFFF" stroke-width="4" fill="none"/></svg>'},
+{n:'遊戲機',a:'want',s:S+'<rect x="8" y="28" width="84" height="46" rx="18" fill="#4A4F5C"/><rect x="30" y="34" width="40" height="28" rx="4" fill="#7CE0F2"/><path d="M18 52 h10 M23 47 v10" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="46" r="4" fill="#E4572E"/><circle cx="80" cy="58" r="4" fill="#F2C94C"/></svg>'},
+{n:'薯片',a:'want',s:S+'<path d="M24 12 h52 l-4 10 4 10 v46 l4 10 h-60 l4 -10 v-46 l4 -10z" fill="#F2C94C" stroke="#B9803A" stroke-width="4" stroke-linejoin="round"/><ellipse cx="50" cy="56" rx="14" ry="10" fill="#F7E3A6" stroke="#B9803A" stroke-width="3"/><rect x="34" y="30" width="32" height="8" rx="4" fill="#E4572E"/></svg>'}
+];
+const $=id=>document.getElementById(id);
+let AC=null;
+function tone(f,d,type,t0,vol){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;const t=AC.currentTime+(t0||0);g.gain.setValueAtTime(vol||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const snd={ok:()=>{tone(880,.15,'triangle');tone(1320,.25,'triangle',.1)},no:()=>{tone(180,.4,'square',0,.18)},beep:()=>tone(660,.2,'triangle'),go:()=>tone(990,.5,'triangle'),win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',i*.15))}};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const teams=[{el:$('sideR'),name:'紅隊'},{el:$('sideB'),name:'藍隊'}];
+let running=false,t0=0,tick=null,finished=[];
+teams.forEach(T=>{
+  T.dots=T.el.querySelector('.dots');T.card=T.el.querySelector('.card');T.pic=T.el.querySelector('.pic');T.nm=T.el.querySelector('.iname');
+  T.flag=T.el.querySelector('.flag');T.lock=T.el.querySelector('.lock');T.done=T.el.querySelector('.done');
+  T.sc=T.el.querySelector('.sc');T.er=T.el.querySelector('.er');T.tm=T.el.querySelector('.tm');T.btns=[...T.el.querySelectorAll('.ans')];
+  T.dots.innerHTML=ITEMS.map(()=>'<span class="dot"></span>').join('');
+  T.btns.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();answer(T,b.dataset.a)}));
+  T.btns.forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(T,b.dataset.a)}}));
+});
+function setBtns(T,on){T.btns.forEach(b=>b.disabled=!on)}
+function show(T){const it=T.deck[T.i];T.pic.innerHTML=it.s;T.nm.textContent=it.n}
+function reset(){
+  running=false;clearInterval(tick);finished=[];
+  teams.forEach(T=>{T.deck=shuffle(ITEMS);T.i=0;T.err=0;T.time=0;T.busy=false;T.sc.textContent='0';T.er.textContent='0';T.tm.textContent='0';
+    T.dots.querySelectorAll('.dot').forEach(d=>d.classList.remove('on'));T.pic.innerHTML='';T.nm.textContent='準備';T.lock.classList.remove('show');T.done.classList.remove('show');setBtns(T,false)});
+  $('endOv').hidden=true;$('countOv').hidden=true;$('startOv').hidden=false;$('keyBox').hidden=true;$('keyBtn').textContent='看答案';
+}
+function start(){
+  $('startOv').hidden=true;$('countOv').hidden=false;let n=3;$('countN').textContent=n;snd.beep();
+  const iv=setInterval(()=>{n--;if(n>0){$('countN').textContent=n;$('countN').style.animation='none';void $('countN').offsetWidth;$('countN').style.animation='';snd.beep()}
+    else{clearInterval(iv);$('countOv').hidden=true;snd.go();running=true;t0=performance.now();teams.forEach(T=>{show(T);setBtns(T,true)});
+      tick=setInterval(()=>{teams.forEach(T=>{if(T.i<ITEMS.length)T.tm.textContent=Math.floor((performance.now()-t0)/1000)})},250)}},900);
+}
+function answer(T,a){
+  if(!running||T.busy||T.i>=ITEMS.length)return;
+  const it=T.deck[T.i];T.busy=true;
+  if(a===it.a){
+    snd.ok();T.flag.className='flag ok show';T.flag.textContent='答對了！下一位！';T.card.classList.remove('good');void T.card.offsetWidth;T.card.classList.add('good');
+    T.dots.children[T.i].classList.add('on');T.i++;T.sc.textContent=T.i;setBtns(T,false);
+    setTimeout(()=>{T.flag.className='flag';if(T.i>=ITEMS.length){finish(T)}else{show(T);setBtns(T,true)}T.busy=false},800);
+  }else{
+    snd.no();T.err++;T.er.textContent=T.err;T.flag.className='flag no show';T.flag.textContent='再想想！';T.card.classList.remove('shake');void T.card.offsetWidth;T.card.classList.add('shake');
+    setBtns(T,false);T.lock.classList.add('show');
+    setTimeout(()=>{T.flag.className='flag';T.lock.classList.remove('show');setBtns(T,true);T.busy=false},2000);
+  }
+}
+function finish(T){
+  T.time=(performance.now()-t0)/1000;T.tm.textContent=Math.floor(T.time);finished.push(T);
+  T.done.innerHTML=(finished.length===1?'第一名！':'完成！')+'<small>用了 '+T.time.toFixed(1)+' 秒，答錯 '+T.err+' 次</small>';T.done.classList.add('show');
+  if(finished.length===1){snd.win()}
+  if(finished.length===2){running=false;clearInterval(tick);setTimeout(end,900)}
+}
+function end(){
+  const w=finished[0];
+  const best=teams.slice().sort((x,y)=>(y.i-x.i)||(x.time-y.time)||(x.err-y.err));const w2=best[0];$('winTxt').textContent=(teams[0].i===teams[1].i&&teams[0].i<ITEMS.length&&teams[0].err===teams[1].err)?'平手！':w2.name+'勝出！';
+  $('resBox').innerHTML=teams.map((T,k)=>'<div class="rcard '+(k?'b':'r')+'">'+T.name+'<br>'+(T.i>=ITEMS.length?'用了 '+T.time.toFixed(1)+' 秒':'完成 '+T.i+'/12 張')+'<br>答錯 '+T.err+' 次</div>').join('');
+  $('keyBox').innerHTML='<div class="kcol n"><h3>需要</h3><p>'+ITEMS.filter(x=>x.a==='need').map(x=>x.n).join('、')+'</p></div><div class="kcol w"><h3>想要</h3><p>'+ITEMS.filter(x=>x.a==='want').map(x=>x.n).join('、')+'</p></div>';
+  $('endOv').hidden=false;
+}
+function stopEarly(){if(!running)return;running=false;clearInterval(tick);teams.forEach(T=>{if(!finished.includes(T)){T.time=(performance.now()-t0)/1000;finished.push(T)}});end()}
+$('goBtn').addEventListener('click',start);
+$('againBtn').addEventListener('click',reset);
+$('resetBtn').addEventListener('click',reset);
+$('endBtn').addEventListener('click',stopEarly);
+$('keyBtn').addEventListener('click',()=>{const k=$('keyBox');k.hidden=!k.hidden;$('keyBtn').textContent=k.hidden?'看答案':'收起答案'});
+$('fsBtn').addEventListener('click',()=>{try{const d=document;if(d.fullscreenElement){d.exitFullscreen()}else{const p=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stopEarly()});
+reset();
+}
+</script>
+</body>
+</html>
