@@ -98,6 +98,7 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .rcopy{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 22px}.rcopy details{width:100%}.rcopy pre{margin:8px 0 0}
 @media (max-aspect-ratio:1/1),(max-width:820px){.rgrid{grid-template-columns:1fr}.rhero{grid-template-columns:auto minmax(0,1fr)}.rstats{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.rs{min-width:0;flex-direction:column;gap:0;text-align:center}}
 .roles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff6d6;border-radius:20px;padding:10px 14px}.roles>b{font-size:15px;color:#8a6500;margin-right:4px}.roles span{background:#fff;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700}.roles em{font-style:normal;color:var(--coral);margin-right:6px}
+.donebar{position:sticky;bottom:0;z-index:4;margin-top:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#d8f7ee;border:3px solid var(--mint);border-radius:26px;padding:12px 16px;font-weight:900;font-size:19px;color:#137a56;box-shadow:0 6px 0 rgba(0,0,0,.06)}.donebar .pri{font-size:20px;min-height:58px;padding:0 30px}
 .itabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.itabs button{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line)}.itabs button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:0 4px 0 #0d4a90}
 .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media (max-aspect-ratio:1/1){.res{grid-template-columns:1fr}}
 .tip{display:flex;gap:14px;align-items:center;margin-bottom:18px}
@@ -485,8 +486,7 @@ home(){
  <label>小組名稱<input id="sGroup" value="${esc(S.setup.group)}" placeholder="例如：海豚隊"></label>
  <div class="row"><label>班別<select id="sCls">${cls.map(c=>`<option ${c===S.setup.cls?'selected':''}>${c}</option>`).join('')}</select></label>
  <label>組員人數<input id="sMem" type="number" min="1" max="10" inputmode="numeric" value="${esc(S.setup.members)}"></label></div>
- <label>組員名稱（選填，用逗號分隔，用來分配每關崗位）<input id="sNames" value="${esc(S.setup.names||'')}" placeholder="例如：子朗，浩然，俊希，卓言，柏熙，梓樂"></label>
- <p class="note" style="margin:0">每一關會輪流分配讀題員、計算員、記錄員和檢查員，讓每位組員都有機會參與。</p>
+ <p class="note" style="margin:0">每一關會自動輪流分配讀題員、計算員、記錄員和檢查員（以組員 1、2、3…稱呼），讓每位組員都有機會參與。</p>
  <p class="muted" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}、手信 ${money(budget('gift'))}。</p>
  <button class="pri" id="sSave">出發！</button></div>
  <details class="card" style="margin-top:20px"><summary><b>老師設定</b></summary>
@@ -538,8 +538,8 @@ home(){
  const sc=g=>g.p>0?((+g.use+ +g.love+ +g.last)/g.p*100).toFixed(1):'–';
  const best=S.gcmp.length?S.gcmp.reduce((b,g,i)=>+sc(g)>+sc(S.gcmp[b])?i:b,0):-1;
  return `<div class="card mcard">${mhead('gift','手信比一比','園內手信多數已定價，所以我們比較的是「價值」：同樣的錢，哪一件最實用、最有心意、最耐用？')}
- <div class="row"><label>手信名稱<input id="gN" placeholder="例如：熊貓鎖匙扣"></label><label>價錢 $<input id="gP" type="number" inputmode="decimal"></label></div>
- <div class="row"><label>實用 ★<select id="gU"><option>1</option><option selected>2</option><option>3</option></select></label><label>心意 ★<select id="gL"><option>1</option><option selected>2</option><option>3</option></select></label><label>耐用 ★<select id="gD"><option>1</option><option selected>2</option><option>3</option></select></label></div>
+ <div class="row"><label>手信名稱<input id="giN" placeholder="例如：熊貓鎖匙扣"></label><label>價錢 $<input id="giP" type="number" inputmode="decimal"></label></div>
+ <div class="row"><label>實用 ★<select id="giU"><option>1</option><option selected>2</option><option>3</option></select></label><label>心意 ★<select id="giL"><option>1</option><option selected>2</option><option>3</option></select></label><label>耐用 ★<select id="giD"><option>1</option><option selected>2</option><option>3</option></select></label></div>
  <button class="sec" id="gAdd">加入比較</button>
  <div class="dish">${S.gcmp.map((g,i)=>`<div class="card pop ${S.gpick===i?'on':''}">${ic('gift')}<h3 style="margin:4px 0">${esc(g.n)}</h3><div class="big" style="font-size:32px">${money(g.p)}</div><p style="margin:6px 0;font-size:15px">實用 ${'★'.repeat(g.use)} · 心意 ${'★'.repeat(g.love)} · 耐用 ${'★'.repeat(g.last)}</p><span class="tag ${i===best?'y':''}">價值分 ${sc(g)}${i===best&&S.gcmp.length>1?' 最值得！':''}</span><div class="row" style="margin-top:10px;justify-content:center"><button class="${S.gpick===i?'pri':'ghost'}" data-gpick="${i}">${S.gpick===i?'決定買 ✓':'選這件'}</button><button class="ghost" data-gdel="${i}" aria-label="刪除" style="flex:0 0 52px;padding:0">✕</button></div></div>`).join('')}</div>
  ${S.gpick!=null&&S.gcmp[S.gpick]?say(`決定買「${esc(S.gcmp[S.gpick].n)}」！付款後記得到「記錄消費」記錄。`):''}
@@ -622,7 +622,10 @@ function summary(){
  `獎勵計劃建議：${virtues().map(x=>x.n+' +'+x.v).join('；')}`,
  r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；剩錢：${r.use}；「${r.text}」`:'反思：未完成'].join('\n');
 }
-function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';v.innerHTML=(V[S.view]||V.home)();$('main').scrollTop=0}
+function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';v.innerHTML=(V[S.view]||V.home)();
+ doneBar();$('main').scrollTop=0}
+function doneBar(){const v=$('view');if(v.querySelector('.donebar'))return;const mi=MIS.findIndex(m=>'m-'+m[0]===S.view);
+ if(mi>=0&&MIS[mi][4]()){const nx=MIS.findIndex((m,i)=>i>mi&&!m[4]());v.insertAdjacentHTML('beforeend',`<div class="donebar pop"><span>✓ 第 ${mi+1} 關完成！${nx>=0?'下一關：'+MIS[nx][2]:'全部完成！'}</span><button class="pri" data-go="home">返回地圖 ➜</button></div>`)}}
 let bt='dinner',timer=null,qsel=null;
 const HERO=`<svg viewBox="0 0 520 330" role="img" aria-label="海洋公園插圖：華仔、纜車、摩天輪、熊貓、海豚、海豹、企鵝同小熊貓">
  <circle cx="470" cy="44" r="26" fill="url(#gY)"/><ellipse cx="110" cy="46" rx="44" ry="15" fill="#fff"/><ellipse cx="140" cy="36" rx="30" ry="15" fill="#fff"/>
@@ -656,7 +659,7 @@ document.addEventListener('click',e=>{
  if(id==='qNext'||id==='qSkip'){qsel=null;S.qi++;save();render();return}
  if(id==='qPrev'){qsel=null;S.qi=Math.max(0,S.qi-1);save();render();return}
  if(id==='qRe'){S.qi=0;save();render();return}
- if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.names=$('sNames').value.trim();save();go('home');confetti()}
+ if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));save();go('home');confetti()}
  if(id==='tSave'||id==='tReset'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">密碼不正確</div>';return}
   if(id==='tSave'){S.cfg.dinner=+$('tD').value||0;S.cfg.gift=+$('tG').value||0;S.cfg.free=$('tFree').checked;S.cfg.form=$('tForm').value.trim();save();render()}
   else if(t.dataset.sure){S=structuredClone(DEF);save();render()}else{t.dataset.sure=1;t.textContent='再按一次確認清除'}}
@@ -666,9 +669,9 @@ document.addEventListener('click',e=>{
  if(id==='cChk'){const c=+$('cC').value,p=+$('cP').value,a=+$('cA').value;if(!(c>0&&p>0))return;
   if(p<c){$('cFb').innerHTML=`<div class="fb no">付的錢不夠！還差 ${money(c-p)}。</div>`;return}
   const ok=Math.abs(p-c-a)<0.01;S.change={cost:c,paid:p,ans:a,ok:ok||!!(S.change&&S.change.ok)};save();header();
-  $('cFb').innerHTML=ok?say('計算正確！你們是找贖神算！'):'<div class="fb no">再計算一次：已付的錢 − 總價 = ?</div>';if(ok)confetti()}
+  $('cFb').innerHTML=ok?say('計算正確！你們是找贖神算！'):'<div class="fb no">再計算一次：已付的錢 − 總價 = ?</div>';if(ok){confetti();doneBar()}}
  if(id==='tmGo'){clearInterval(timer);let n=30;$('tm').textContent=n;timer=setInterval(()=>{n--;const el=$('tm');if(!el){clearInterval(timer);return}el.textContent=n>0?n:'想清楚了嗎？';if(n<=0)clearInterval(timer)},1000)}
- if(id==='gAdd'){const n=$('gN').value.trim(),pr=+$('gP').value;if(!n||!(pr>0))return;S.gcmp.push({n,p:pr,use:+$('gU').value,love:+$('gL').value,last:+$('gD').value});save();render();return}
+ if(id==='gAdd'){const n=$('giN').value.trim(),pr=+$('giP').value;if(!n||!(pr>0))return;S.gcmp.push({n,p:pr,use:+$('giU').value,love:+$('giL').value,last:+$('giD').value});save();render();return}
  if(id==='bAdd'){const item=$('bI').value.trim(),price=+$('bP').value;if(!item||!(price>0))return;
   const before=budget(bt)-spent(bt);
   S.txns.push({id:Date.now(),type:bt,item,price,need:$('bN').value,who:$('bW').value,t:new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'})});save();render();
@@ -677,7 +680,7 @@ document.addEventListener('click',e=>{
  if(id==='cp'){navigator.clipboard.writeText(summary()).then(()=>{$('cpMsg').textContent='已複製 ✓'},()=>{$('cpMsg').textContent='未能複製，請截圖'})}
 });
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.lv');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('change',e=>{const r=e.target.dataset.rc;if(r!=null){S.rc[+r]=e.target.checked;save();header();if(S.rc.every(Boolean))confetti();return}const c=e.target.dataset.chk;if(c!=null){S.checks[+c]=e.target.checked;save();header();if(S.checks.every(Boolean))confetti()}});
+document.addEventListener('change',e=>{const r=e.target.dataset.rc;if(r!=null){S.rc[+r]=e.target.checked;save();header();if(S.rc.every(Boolean)){confetti();doneBar()}return}const c=e.target.dataset.chk;if(c!=null){S.checks[+c]=e.target.checked;save();header();if(S.checks.every(Boolean)){confetti();doneBar()}}});
 render();
 }
 </script>
