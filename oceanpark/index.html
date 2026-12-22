@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="華仔理財">
+<link rel="apple-touch-icon" href="logo.png">
+<title>華仔理財探險隊 · 海洋公園</title>
+<meta name="claude:search" content="可愛風格的iPad理財任務應用程式，給小四至小六學生在海洋主題公園學校旅行時使用。學生沿着尋寶地圖完成晚餐格價、計算找贖、購物前三問、手信格價、記錄消費、一題一版的圖文理財問答和反思，賺取貝殼分數和徽章。畫面有熊貓、海豚、企鵝、纜車和摩天輪等手繪插圖，色彩明亮。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#bdefff;--sea:#2a9df4;--deep:#1565c0;--ink:#173b57;--soft:#5b7890;--card:#ffffff;--coral:#ff7f61;--sun:#ffd54f;--mint:#4fd1b0;--pink:#ff9fc0;--lav:#b39dff;--ok:#22b07d;--bad:#ef5a5a;--line:#d6ecf7}
+:root[data-theme=dark]{--card:#fffdf8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;color:var(--ink);font:18px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;background:linear-gradient(#bdefff,#e9f9ff 50%,#fff6e6);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+button,.lv{-webkit-user-select:none;user-select:none}
+h1,h2,h3,.hand{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700}
+button,input,select,textarea{font:inherit;font-size:18px}
+button{min-height:52px;border:0;border-radius:999px;padding:0 24px;cursor:pointer;font-weight:900;transition:transform .15s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+input,select,textarea{min-height:52px;border:3px solid var(--line);border-radius:18px;padding:8px 14px;background:#fff;color:var(--ink);width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.pri{background:var(--coral);color:#fff;box-shadow:0 5px 0 #d85e43}.sec{background:var(--mint);color:#08372c;box-shadow:0 5px 0 #2fa88a}.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.card{background:var(--card);border-radius:30px;padding:22px;box-shadow:0 8px 0 rgba(42,157,244,.15),0 14px 30px rgba(23,59,87,.08)}
+.muted{color:var(--soft)}.note{font-size:14px;color:var(--soft)}
+@keyframes pl{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.25);opacity:0}}@keyframes hop{50%{transform:translateY(-14px)}}.pulse{transform-box:fill-box;transform-origin:center;animation:pl 1.4s ease-out infinite}.hop{animation:hop 1.2s ease-in-out infinite}.lv:focus{outline:none}.lv:focus-visible circle{stroke:#ffd54f}
+@keyframes bob{50%{transform:translateY(-8px)}}@keyframes rise{to{transform:translateY(-110vh)}}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
+.bob{animation:bob 3s ease-in-out infinite}.pop{animation:pop .45s both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#bubbles i{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.35);animation:rise linear infinite}
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));background:rgba(255,255,255,.75);backdrop-filter:blur(10px);box-shadow:0 3px 0 rgba(42,157,244,.15)}
+.tlogo{width:44px;height:auto}
+.save{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}.save.ok{color:#137a56;background:#d8f7ee}.save.bad{color:#fff;background:var(--bad)}
+@media(max-width:820px){.save{display:none}}
+.ttl{flex:1;min-width:0}.ttl b{display:block;font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-size:26px;line-height:1.1;color:var(--deep)}.ttl span{display:block;font-size:13px;color:#9b1c2c;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;box-shadow:0 4px 0 var(--line);white-space:nowrap;font-size:16px}
+.chip.sh{background:var(--sun);box-shadow:0 4px 0 #e0b42d}
+@media(max-width:640px){.ttl span{display:none}.ttl b{font-size:20px}.chip{padding:6px 10px;font-size:14px}}
+.scene svg{width:100%;height:auto;display:block}
+nav.tabbar{position:relative;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);box-shadow:0 -3px 0 rgba(42,157,244,.15);padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+nav.tabbar .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:900px;padding:0}
+nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--soft);box-shadow:none;border-radius:20px;padding:4px 0;min-height:64px;font-size:15px}
+nav.tabbar button svg{width:34px;height:34px}
+nav.tabbar button[aria-current=true]{background:#e3f4ff;color:var(--deep)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gW" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd7e3"/></radialGradient><radialGradient id="gK" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#5a5a66"/><stop offset="1" stop-color="#141418"/></radialGradient><radialGradient id="gB" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#a9e2ff"/><stop offset="1" stop-color="#2a86da"/></radialGradient><radialGradient id="gBl" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbe9ff"/></radialGradient><radialGradient id="gG" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#eef3f8"/><stop offset="1" stop-color="#93a7bb"/></radialGradient><radialGradient id="gN" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#5f7398"/><stop offset="1" stop-color="#18233a"/></radialGradient><radialGradient id="gO" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffd08a"/><stop offset="1" stop-color="#f08a1c"/></radialGradient><radialGradient id="gR" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#d6461c"/></radialGradient><radialGradient id="gP" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe0ec"/><stop offset="1" stop-color="#ff86b3"/></radialGradient><radialGradient id="gPu" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ded4ff"/><stop offset="1" stop-color="#8c70ee"/></radialGradient><radialGradient id="gY" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#f5bb10"/></radialGradient><radialGradient id="gGr" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c8f2a8"/><stop offset="1" stop-color="#4aa86a"/></radialGradient><radialGradient id="gS" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c9deef"/><stop offset="1" stop-color="#5d84a6"/></radialGradient><radialGradient id="gC" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffb39f"/><stop offset="1" stop-color="#ef5f3e"/></radialGradient><radialGradient id="gT" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#a9f1df"/><stop offset="1" stop-color="#2fb894"/></radialGradient>
+</defs></svg>
+<div id="bubbles" aria-hidden="true"></div>
+<header class="top">
+ <img src="logo.png" alt="英華小學校徽" class="tlogo">
+ <div class="ttl"><b>華仔理財探險隊</b><span>英華小學 · 求之不得 26/27 旅行日 · 海洋公園</span></div>
+ <span class="save ok" id="saveChip">✓ 自動儲存</span><span class="chip" id="grpChip">未登記小組</span><span class="chip sh" id="ptsChip">0 積分</span>
+</header>
+
+<style>
+main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 0 20px;scroll-padding-top:16px}
+.wrap{max-width:1180px}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:16px;height:100%}
+.home .mapbox{min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:linear-gradient(#7fd3ff,#2a9df4)}
+.home .mapbox svg{width:100%;height:100%;max-height:100%}
+.home .side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+.home .side .tip{margin:0}.home .side .tip .mas{width:70px}
+.home .side .bars{grid-template-columns:1fr}
+.prog{display:flex;gap:6px}.prog i{flex:1;height:14px;border-radius:999px;background:#e5f4fb}.prog i.d{background:var(--mint)}
+@media (max-aspect-ratio:1/1){.home{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.home .side{order:-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:visible;gap:12px}.home .side .hero2{display:none}.home .side>.card:last-child{grid-column:1/-1;padding:14px 18px}.home .side .bars{grid-template-columns:1fr 1fr}.home .side .card{padding:14px 18px}#lockMsg:empty{display:none}#lockMsg{grid-column:1/-1}}
+@media (max-width:640px){.home{height:auto}.home .side{grid-template-columns:1fr}}
+.mcard{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:16px 26px;align-items:start}
+.mcard>*{grid-column:2}
+.mcard>.mhead{grid-column:1;grid-row:1/span 40;position:sticky;top:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.mcard>.mhead .bob{width:150px}
+.mcard>.mhead h2{font-size:32px}
+@media (max-aspect-ratio:1/1),(max-width:820px){.mcard{grid-template-columns:1fr}.mcard>*{grid-column:1}.mcard>.mhead{grid-row:auto;position:static;display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center}.mcard>.mhead .back{grid-column:1/-1}.mcard>.mhead .bob{width:96px}}
+.rgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rgrid>.rhero,.rgrid>.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;padding:0 24px;font-weight:900;text-decoration:none}a.pri{background:var(--coral);color:#fff;box-shadow:0 5px 0 #d85e43}
+.rcopy{grid-column:1/-1}
+.rhero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding:18px 26px}
+.rmas{width:82px}.rbig{font-family:"LXGW WenKai TC",sans-serif;font-weight:700;font-size:64px;line-height:1;color:var(--coral);margin:4px 0 10px}.rbig small{font-size:22px;color:var(--ink)}
+.rstats{display:grid;gap:8px}.rs{display:flex;justify-content:space-between;gap:20px;background:#f3fbff;border-radius:16px;padding:8px 16px;min-width:210px}.rs span{color:var(--soft)}.rs b{font-size:20px}
+.rh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:22px;color:var(--deep)}
+.rbad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rvir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rb,.rv{display:flex;align-items:center;gap:10px;border-radius:18px;padding:8px 10px;background:#f4f6f8;color:#8a97a3}
+.rb span,.rv span{width:46px;flex:none;filter:grayscale(1);opacity:.5}.rb b,.rv b{font-size:16px;line-height:1.2}
+.rb.on,.rv.on{background:#fff6d6;color:var(--ink)}.rb.on span,.rv.on span{filter:none;opacity:1}
+.rv em{margin-left:auto;font-style:normal;font-weight:900;font-size:24px;color:var(--coral)}.rv:not(.on) em{color:#b5bec7}
+.rcopy{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 22px}.rcopy details{width:100%}.rcopy pre{margin:8px 0 0}
+@media (max-aspect-ratio:1/1),(max-width:820px){.rgrid{grid-template-columns:1fr}.rhero{grid-template-columns:auto minmax(0,1fr)}.rstats{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.rs{min-width:0;flex-direction:column;gap:0;text-align:center}}
+.roles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff6d6;border-radius:20px;padding:10px 14px}.roles>b{font-size:15px;color:#8a6500;margin-right:4px}.roles span{background:#fff;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700}.roles em{font-style:normal;color:var(--coral);margin-right:6px}
+.itabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.itabs button{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line)}.itabs button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:0 4px 0 #0d4a90}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media (max-aspect-ratio:1/1){.res{grid-template-columns:1fr}}
+.tip{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.tip .mas{width:92px;flex:none}
+.bubble{background:#fff;border-radius:26px;padding:14px 20px;position:relative;box-shadow:0 6px 0 var(--line);font-size:19px}
+.bubble::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:16px solid #fff;border-left:0}
+.mas img,.mas svg{width:100%;height:auto;display:block}
+.map{position:relative}
+.map svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.isles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 14px;position:relative}
+@media(max-width:760px){.isles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.isle{background:none;box-shadow:none;padding:0;min-height:0;border-radius:30px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-weight:700}
+.isle .disc{width:100%;max-width:190px;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 0 rgba(42,157,244,.25);position:relative;border:6px solid #fff}
+.isle .disc svg{width:78%}
+.isle.done .disc{border-color:var(--mint)}
+.isle .no{position:absolute;top:-6px;left:-6px;width:46px;height:46px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900}
+.isle.done .no{background:var(--mint)}
+.isle .nm{font-family:"LXGW WenKai TC",sans-serif;font-size:22px}
+.isle .st{font-size:14px;color:var(--soft)}
+.bars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bud{display:flex;gap:12px;align-items:center}.bud svg{width:64px;flex:none}
+.bar{height:24px;border-radius:999px;background:#e5f4fb;overflow:hidden;border:3px solid #fff;box-shadow:inset 0 2px 0 rgba(0,0,0,.05)}.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--mint) 0 14px,#6fe0c4 14px 28px);transition:width .5s}
+.bar i.over{background:repeating-linear-gradient(45deg,var(--bad) 0 14px,#ff8080 14px 28px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 150px}
+.stack2{display:grid;gap:16px}
+.mhead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.mhead svg{width:100%}
+@media(max-width:560px){.mhead{grid-template-columns:96px minmax(0,1fr)}}
+.mhead h2{font-size:34px;margin:0;line-height:1.1;color:var(--deep)}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:2px dashed var(--line);flex-wrap:wrap}
+.tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;background:#e5f4fb}
+.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
+.fb{padding:14px 18px;border-radius:20px;font-weight:900;margin-top:10px}
+.fb.ok{background:#d8f7ee;color:#137a56}.fb.no{background:#ffe3e3;color:#c23d3d}
+.dish{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.dish .card{padding:16px;text-align:center;border:4px solid transparent}
+.dish .card.on{border-color:var(--coral)}
+.dish svg{width:110px}
+.big{font-size:44px;font-weight:900;line-height:1;font-family:"LXGW WenKai TC",sans-serif}
+.chk{display:flex;gap:14px;align-items:center;padding:14px;border-radius:22px;background:#f3fbff;font-size:19px;margin-bottom:10px}.chk input{width:34px;min-height:34px;height:34px;flex:none;accent-color:var(--mint)}
+.seg{display:flex;gap:10px;flex-wrap:wrap}.seg button{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);display:flex;gap:8px;align-items:center}.seg button svg{width:34px}.seg button[aria-pressed=true]{background:var(--sun);box-shadow:0 4px 0 #e0b42d}
+.timer{font-size:64px;font-weight:900;text-align:center;color:var(--coral);font-family:"LXGW WenKai TC",sans-serif}
+.back{margin-bottom:16px}
+</style>
+<main id="main"><div class="wrap" id="view" style="height:100%"></div></main>
+<nav class="tabbar"><div class="wrap" id="tabs"></div></nav>
+
+<style>
+.qz{display:grid;gap:16px}
+.qtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shells{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.shells span{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--soft);box-shadow:0 3px 0 var(--line)}
+.shells span.r{background:var(--mint);color:#fff}.shells span.w{background:var(--pink);color:#fff}.shells span.c{background:var(--sun);color:var(--ink);transform:scale(1.15)}
+.qcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:760px){.qcard{grid-template-columns:1fr}}
+.qart{border-radius:26px;overflow:hidden}.qart svg{width:100%;display:block}
+.qq{font-family:"LXGW WenKai TC",sans-serif;font-size:clamp(24px,3.4vw,32px);line-height:1.3;margin:8px 0 16px}
+.opts{display:grid;gap:12px}
+.opts button{display:flex;gap:14px;align-items:center;text-align:left;border-radius:24px;padding:10px 16px;min-height:66px;font-size:20px;color:var(--ink);background:#fff;box-shadow:0 5px 0 var(--line)}
+.opts button b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:20px}
+.opts button.sel{background:#fff6d6;box-shadow:0 5px 0 var(--sun);outline:3px solid var(--sun)}.pri:disabled{opacity:.45;cursor:default}
+.opts button.r{background:#d8f7ee;box-shadow:0 5px 0 var(--mint)}.opts button.w{background:#ffe3e3;box-shadow:0 5px 0 var(--bad)}
+.opts button:disabled{cursor:default}
+.react{display:flex;gap:14px;align-items:center;padding:12px 18px}.react .mas{width:56px;flex:none}.qart svg{max-height:44dvh}.qz{gap:12px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+.badges{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.badge{text-align:center;padding:14px;border-radius:26px;background:#fff;opacity:.45;filter:grayscale(1)}
+.badge.on{opacity:1;filter:none;box-shadow:0 6px 0 var(--sun)}
+.badge svg{width:96px}
+pre{white-space:pre-wrap;background:#f3fbff;border-radius:18px;padding:14px;font-size:15px;font-family:inherit}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:2px dashed var(--line);text-align:left;vertical-align:top}
+.ilist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ilist .card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:16px}
+.ilist svg{width:76px}
+.waves{position:fixed;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none}
+.waves svg{width:100%;height:100%}
+</style>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<script>
+{
+/* ---------- 可愛插圖 ---------- */
+const E=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#222"/><circle cx="${x+1.4}" cy="${y-1.4}" r="${r/2.8}" fill="#fff"/>`;
+const B=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.5" fill="#ff8fab" opacity=".75"/>`;
+const SM=(x,y,w=6)=>`<path d="M${x-w/2} ${y} q${w/2} ${w/2} ${w} 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+const A={
+panda:()=>`<circle cx="26" cy="28" r="13" fill="#222"/><circle cx="74" cy="28" r="13" fill="#222"/><ellipse cx="50" cy="56" rx="38" ry="34" fill="#fff" stroke="#e6e6e6" stroke-width="2"/><ellipse cx="35" cy="52" rx="10" ry="12" fill="#222" transform="rotate(-20 35 52)"/><ellipse cx="65" cy="52" rx="10" ry="12" fill="#222" transform="rotate(20 65 52)"/><circle cx="36" cy="51" r="4" fill="#fff"/><circle cx="64" cy="51" r="4" fill="#fff"/><circle cx="37" cy="51" r="2" fill="#222"/><circle cx="63" cy="51" r="2" fill="#222"/><ellipse cx="50" cy="64" rx="5" ry="3.5" fill="#222"/>${SM(50,70)}${B(28,68)}${B(72,68)}`,
+dolphin:()=>`<path d="M14 66 C14 30 60 18 82 34 C92 41 96 50 90 54 C84 58 76 52 70 54 C60 58 58 74 44 78 C30 82 14 80 14 66Z" fill="#5ab8ff"/><path d="M24 70 C34 76 50 72 58 62 C52 74 40 80 26 76Z" fill="#d8f0ff"/><path d="M46 30 L56 12 L62 32Z" fill="#3a9de8"/><path d="M14 66 L2 58 L6 74 L0 84 L18 76Z" fill="#3a9de8"/>${E(72,40,3.6)}${B(70,48)}<path d="M86 50 q4 2 6 0" stroke="#222" stroke-width="2" fill="none"/>`,
+penguin:()=>`<ellipse cx="50" cy="56" rx="32" ry="38" fill="#2b3a55"/><ellipse cx="50" cy="62" rx="22" ry="28" fill="#fff"/><ellipse cx="20" cy="60" rx="7" ry="16" fill="#2b3a55" transform="rotate(20 20 60)"/><ellipse cx="80" cy="60" rx="7" ry="16" fill="#2b3a55" transform="rotate(-20 80 60)"/>${E(40,42)}${E(60,42)}<path d="M44 50 L56 50 L50 58Z" fill="#ffb347"/>${B(34,54)}${B(66,54)}<ellipse cx="38" cy="93" rx="9" ry="4" fill="#ffb347"/><ellipse cx="62" cy="93" rx="9" ry="4" fill="#ffb347"/>`,
+seal:()=>`<ellipse cx="50" cy="62" rx="38" ry="28" fill="#b8c7d6"/><circle cx="50" cy="44" r="26" fill="#c9d6e3"/>${E(40,40)}${E(60,40)}<ellipse cx="50" cy="50" rx="5" ry="3.5" fill="#333"/>${SM(50,56)}${B(32,50)}${B(68,50)}<path d="M30 52 L18 48 M30 55 L18 56 M70 52 L82 48 M70 55 L82 56" stroke="#7a8a99" stroke-width="1.5"/><ellipse cx="20" cy="80" rx="12" ry="6" fill="#a7b8c9"/><ellipse cx="80" cy="80" rx="12" ry="6" fill="#a7b8c9"/>`,
+jelly:()=>`<path d="M18 54 C18 22 82 22 82 54 Q74 60 66 54 Q58 60 50 54 Q42 60 34 54 Q26 60 18 54Z" fill="#ffb3d1"/>${[28,40,50,60,72].map((x,i)=>`<path d="M${x} 58 q${i%2?6:-6} 12 0 22 q${i%2?-6:6} 8 0 14" stroke="#ff8fbf" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}${E(40,42,3.5)}${E(60,42,3.5)}${SM(50,48)}${B(32,48)}${B(68,48)}`,
+fish:(c='#ffa64d')=>`<path d="M78 50 L98 34 L96 66Z" fill="${c}"/><ellipse cx="48" cy="50" rx="36" ry="26" fill="${c}"/><path d="M40 26 q10-12 22 0" fill="${c}"/><path d="M30 30 q6 20 0 40" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/>${E(26,44)}${B(26,56)}`,
+turtle:()=>`<ellipse cx="80" cy="56" rx="13" ry="11" fill="#9be07a"/>${E(84,52,3)}<ellipse cx="22" cy="74" rx="10" ry="6" fill="#9be07a"/><ellipse cx="70" cy="76" rx="10" ry="6" fill="#9be07a"/><ellipse cx="46" cy="60" rx="32" ry="24" fill="#4caf7a"/><path d="M30 52 L46 44 L62 52 L58 68 L34 68Z" fill="#6fcf97"/>`,
+crab:()=>`<ellipse cx="50" cy="60" rx="30" ry="20" fill="#ff6b6b"/><circle cx="18" cy="38" r="11" fill="#ff6b6b"/><circle cx="82" cy="38" r="11" fill="#ff6b6b"/><path d="M12 34 l10 4 M88 34 l-10 4" stroke="#fff" stroke-width="3"/><line x1="40" y1="44" x2="38" y2="32" stroke="#ff6b6b" stroke-width="3"/><line x1="60" y1="44" x2="62" y2="32" stroke="#ff6b6b" stroke-width="3"/>${E(38,30)}${E(62,30)}${SM(50,66)}${B(34,62)}${B(66,62)}`,
+octo:()=>`<circle cx="50" cy="42" r="28" fill="#b39dff"/>${[20,34,50,66,80].map(x=>`<path d="M${x} 58 q-4 16 4 26" stroke="#b39dff" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}${E(40,42)}${E(60,42)}${SM(50,52)}${B(30,50)}${B(70,50)}`,
+star:()=>`<path d="M50 6 L62 36 L94 38 L68 58 L78 90 L50 72 L22 90 L32 58 L6 38 L38 36Z" fill="#ffd54f" stroke="#f3b400" stroke-width="3" stroke-linejoin="round"/>${E(42,48,3)}${E(58,48,3)}${SM(50,58)}`,
+shell:()=>`<path d="M50 12 C80 12 94 44 86 78 L14 78 C6 44 20 12 50 12Z" fill="#ffc1a8"/>${[22,36,50,64,78].map(x=>`<path d="M50 74 L${x} 18" stroke="#ff9a7a" stroke-width="3"/>`).join('')}<rect x="36" y="76" width="28" height="12" rx="6" fill="#ff9a7a"/>`,
+bowl:()=>`<path d="M30 30 q4-10 0-18 M50 28 q4-10 0-18 M70 30 q4-10 0-18" stroke="#c9d6e3" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="48" rx="38" ry="12" fill="#fff8e6"/><circle cx="36" cy="44" r="8" fill="#ff9a6b"/><circle cx="56" cy="42" r="7" fill="#7ccf6a"/><circle cx="66" cy="47" r="6" fill="#ffcf5a"/><path d="M12 50 h76 c0 22-18 36-38 36 s-38-14-38-36Z" fill="url(#gC)"/><path d="M22 60 h56" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/><line x1="64" y1="18" x2="96" y2="44" stroke="#a0784a" stroke-width="4" stroke-linecap="round"/><line x1="70" y1="14" x2="98" y2="38" stroke="#a0784a" stroke-width="4" stroke-linecap="round"/>${E(40,70,3)}${E(60,70,3)}${SM(50,76)}`,
+cup:()=>`<line x1="58" y1="6" x2="52" y2="30" stroke="#ff7f61" stroke-width="5" stroke-linecap="round"/><path d="M24 28 h52 l-6 62 h-40Z" fill="#7fd3ff"/><rect x="22" y="24" width="56" height="8" rx="4" fill="#fff"/><path d="M28 50 h44" stroke="#fff" stroke-width="3" opacity=".6"/>${E(42,62,3)}${E(58,62,3)}${SM(50,70)}`,
+fries:()=>`${[30,40,50,60,70].map((x,i)=>`<rect x="${x-4}" y="${14+(i%2)*8}" width="8" height="40" rx="3" fill="#ffd54f"/>`).join('')}<path d="M20 40 h60 l-8 50 h-44Z" fill="#ff6b6b"/>${E(42,62,3)}${E(58,62,3)}${SM(50,70)}`,
+coin:()=>`<circle cx="50" cy="50" r="40" fill="url(#gY)" stroke="#f3b400" stroke-width="6"/><circle cx="50" cy="50" r="28" fill="none" stroke="#f3b400" stroke-width="3" stroke-dasharray="4 5"/><text x="50" y="62" text-anchor="middle" font-size="36" font-weight="900" fill="#c48a00" font-family="sans-serif">$</text>`,
+note:()=>`<rect x="6" y="24" width="88" height="52" rx="8" fill="#8fdc9c" stroke="#4caf7a" stroke-width="4"/><circle cx="50" cy="50" r="15" fill="#d8f7ee"/><text x="50" y="57" text-anchor="middle" font-size="20" font-weight="900" fill="#2e8b57" font-family="sans-serif">$</text>`,
+piggy:()=>`<ellipse cx="50" cy="56" rx="38" ry="30" fill="url(#gP)"/><path d="M26 32 L30 16 L40 30Z M74 32 L70 16 L60 30Z" fill="#ff9fc0"/><rect x="38" y="22" width="22" height="5" rx="2.5" fill="#d9658c"/><ellipse cx="84" cy="58" rx="10" ry="9" fill="#ff9fc0"/><circle cx="82" cy="58" r="2" fill="#d9658c"/><circle cx="88" cy="58" r="2" fill="#d9658c"/>${E(64,46)}${B(66,58)}<rect x="24" y="80" width="10" height="12" rx="4" fill="#ff9fc0"/><rect x="62" y="80" width="10" height="12" rx="4" fill="#ff9fc0"/>`,
+gift:()=>`<rect x="14" y="40" width="72" height="50" rx="8" fill="url(#gP)"/><rect x="8" y="30" width="84" height="16" rx="6" fill="#ff7aa8"/><rect x="44" y="30" width="12" height="60" fill="#ffd54f"/><path d="M50 30 C30 10 20 26 50 30 C80 10 70 26 50 30Z" fill="#ffd54f"/>${E(32,62,3)}${E(68,62,3)}${SM(50,72)}`,
+bag:()=>`<path d="M34 30 q16-26 32 0" stroke="#2b3a55" stroke-width="5" fill="none"/><path d="M18 30 h64 l6 62 h-76Z" fill="url(#gT)"/><path d="M40 52 c0-8 20-8 20 0 c0 8-10 14-10 14 s-10-6-10-14Z" fill="#fff" opacity=".85"/>${E(38,74,3)}${E(62,74,3)}${SM(50,80)}`,
+card:()=>`<rect x="6" y="22" width="88" height="58" rx="10" fill="#5ab8ff"/><rect x="6" y="34" width="88" height="10" fill="#2b7fd0"/><rect x="14" y="54" width="22" height="16" rx="3" fill="#ffd54f"/>${E(60,60,3)}${E(78,60,3)}${SM(69,68)}`,
+choco:(n=6)=>`<rect x="6" y="24" width="88" height="60" rx="10" fill="#8d5a3b"/>${Array.from({length:n},(_,i)=>{const c=n>6?5:3,w=78/c;return `<circle cx="${12+w/2+(i%c)*w}" cy="${n>6?40+Math.floor(i/c)*28:42+Math.floor(i/c)*24}" r="${n>6?7:9}" fill="#c98b5f"/>`}).join('')}`,
+tshirt:()=>`<path d="M30 14 L10 30 L20 46 L28 40 L28 90 L72 90 L72 40 L80 46 L90 30 L70 14 Q50 28 30 14Z" fill="#5ab8ff"/><circle cx="50" cy="56" r="13" fill="#fff"/><circle cx="45" cy="54" r="2.5" fill="#222"/><circle cx="55" cy="54" r="2.5" fill="#222"/>${SM(50,60,5)}`,
+clock:()=>`<circle cx="50" cy="54" r="38" fill="#fff" stroke="#ff7f61" stroke-width="7"/><rect x="42" y="6" width="16" height="10" rx="4" fill="#ff7f61"/><line x1="50" y1="54" x2="50" y2="30" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="54" x2="66" y2="62" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="4" fill="#2b3a55"/>`,
+shop:(c='#ff7f61')=>`<rect x="12" y="40" width="76" height="52" fill="#fff8e6"/>${[0,1,2,3,4,5].map(i=>`<path d="M${8+i*14} 28 h14 v12 a7 7 0 0 1 -14 0Z" fill="${i%2?'#fff':c}"/>`).join('')}<rect x="8" y="20" width="84" height="10" rx="4" fill="${c}"/><rect x="38" y="60" width="24" height="32" rx="4" fill="#a0784a"/><rect x="18" y="52" width="16" height="14" rx="3" fill="#bdefff"/><rect x="66" y="52" width="16" height="14" rx="3" fill="#bdefff"/>`,
+cable:()=>`<line x1="0" y1="14" x2="100" y2="4" stroke="#5b7890" stroke-width="2"/><line x1="50" y1="9" x2="50" y2="30" stroke="#5b7890" stroke-width="3"/><rect x="24" y="30" width="52" height="46" rx="14" fill="#ff7f61"/><rect x="32" y="38" width="16" height="16" rx="4" fill="#bdefff"/><rect x="52" y="38" width="16" height="16" rx="4" fill="#bdefff"/><rect x="24" y="62" width="52" height="6" fill="#ffd54f"/>`,
+wheel:()=>`<circle cx="50" cy="44" r="36" fill="none" stroke="#b39dff" stroke-width="5"/>${[0,45,90,135].map(a=>`<line x1="50" y1="44" x2="${50+36*Math.cos(a*Math.PI/180)}" y2="${44+36*Math.sin(a*Math.PI/180)}" stroke="#b39dff" stroke-width="3" transform="rotate(0)"/><line x1="50" y1="44" x2="${50-36*Math.cos(a*Math.PI/180)}" y2="${44-36*Math.sin(a*Math.PI/180)}" stroke="#b39dff" stroke-width="3"/>`).join('')}${[0,60,120,180,240,300].map((a,i)=>`<circle cx="${50+36*Math.cos(a*Math.PI/180)}" cy="${44+36*Math.sin(a*Math.PI/180)}" r="7" fill="${['#ff7f61','#ffd54f','#4fd1b0','#ff9fc0','#5ab8ff','#ffb347'][i]}"/>`).join('')}<path d="M50 44 L30 96 M50 44 L70 96" stroke="#7a6ad8" stroke-width="5"/>`,
+heart:()=>`<path d="M50 88 C10 60 4 34 24 22 C38 14 48 24 50 30 C52 24 62 14 76 22 C96 34 90 60 50 88Z" fill="#ff7aa8"/>`,
+leaf:()=>`<path d="M14 86 C10 40 50 10 90 12 C88 52 60 90 14 86Z" fill="#7ccf6a"/><path d="M14 86 C40 60 60 40 80 22" stroke="#4caf7a" stroke-width="4" fill="none"/>`,
+think:()=>`<circle cx="50" cy="50" r="40" fill="#fff1bf"/><text x="50" y="68" text-anchor="middle" font-size="54" font-weight="900" fill="#f3b400" font-family="sans-serif">?</text>`,
+sun:()=>`<circle cx="50" cy="50" r="24" fill="#ffd54f"/>${Array.from({length:8},(_,i)=>`<line x1="${50+32*Math.cos(i*Math.PI/4)}" y1="${50+32*Math.sin(i*Math.PI/4)}" x2="${50+44*Math.cos(i*Math.PI/4)}" y2="${50+44*Math.sin(i*Math.PI/4)}" stroke="#ffd54f" stroke-width="6" stroke-linecap="round"/>`).join('')}${E(42,46,3)}${E(58,46,3)}${SM(50,56)}`
+};
+/* 立體公仔風格動物 */
+const SH=(y=95,rx=30)=>`<ellipse cx="50" cy="${y}" rx="${rx}" ry="4" fill="#0b2536" opacity=".13"/>`;
+const HL=(x,y,rx,ry,r=-25)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".55" transform="rotate(${r} ${x} ${y})"/>`;
+const GE=(x,y,s=1)=>`<ellipse cx="${x}" cy="${y}" rx="${4.6*s}" ry="${5.6*s}" fill="#1b1b2a"/><circle cx="${x+1.6*s}" cy="${y-2*s}" r="${1.9*s}" fill="#fff"/><circle cx="${x-1.4*s}" cy="${y+2*s}" r="${.9*s}" fill="#fff"/>`;
+Object.assign(A,{
+panda:()=>`${SH()}<ellipse cx="50" cy="82" rx="27" ry="15" fill="url(#gW)"/><ellipse cx="27" cy="80" rx="8" ry="11" fill="url(#gK)"/><ellipse cx="73" cy="80" rx="8" ry="11" fill="url(#gK)"/><circle cx="25" cy="22" r="12" fill="url(#gK)"/><circle cx="75" cy="22" r="12" fill="url(#gK)"/><circle cx="50" cy="46" r="33" fill="url(#gW)"/><ellipse cx="36" cy="46" rx="9.5" ry="12" fill="url(#gK)" transform="rotate(-25 36 46)"/><ellipse cx="64" cy="46" rx="9.5" ry="12" fill="url(#gK)" transform="rotate(25 64 46)"/>${GE(37,46,.95)}${GE(63,46,.95)}<ellipse cx="50" cy="59" rx="5.5" ry="4" fill="#1b1b2a"/><circle cx="48.5" cy="57.8" r="1.3" fill="#fff"/>${SM(50,64)}${B(27,61)}${B(73,61)}${HL(34,24,10,5)}`,
+dolphin:()=>`${SH(94,34)}<path d="M18 74 C10 40 52 16 80 30 C92 36 98 46 92 52 C86 58 78 52 72 55 C62 60 60 78 44 84 C30 88 20 84 18 74Z" fill="url(#gB)"/><path d="M26 76 C38 82 54 76 62 64 C58 78 44 86 30 82Z" fill="url(#gBl)"/><path d="M44 26 L54 6 Q62 18 62 30Z" fill="#2c86d6"/><path d="M20 76 L4 66 Q2 78 8 82 L2 94 Q16 90 24 82Z" fill="#2c86d6"/><path d="M40 60 q8 10 2 18" stroke="#2c86d6" stroke-width="6" fill="none" stroke-linecap="round"/>${GE(72,38,.9)}${B(70,47)}<path d="M84 50 q5 3 8 0" stroke="#1b1b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>${HL(50,30,14,4,-20)}`,
+penguin:()=>`${SH()}<ellipse cx="38" cy="93" rx="10" ry="4.5" fill="url(#gO)"/><ellipse cx="62" cy="93" rx="10" ry="4.5" fill="url(#gO)"/><ellipse cx="50" cy="55" rx="33" ry="38" fill="url(#gN)"/><ellipse cx="18" cy="60" rx="7" ry="17" fill="url(#gN)" transform="rotate(22 18 60)"/><ellipse cx="82" cy="60" rx="7" ry="17" fill="url(#gN)" transform="rotate(-22 82 60)"/><path d="M50 30 C30 30 26 50 28 66 C30 84 70 84 72 66 C74 50 70 30 50 30Z" fill="url(#gW)"/>${GE(41,44)}${GE(59,44)}<path d="M43 52 Q50 48 57 52 L50 61Z" fill="url(#gO)"/>${B(33,55)}${B(67,55)}${HL(36,24,10,5)}`,
+seal:()=>`${SH(95,36)}<ellipse cx="50" cy="70" rx="38" ry="22" fill="url(#gG)"/><ellipse cx="20" cy="86" rx="13" ry="6" fill="#8fa3b6"/><ellipse cx="80" cy="86" rx="13" ry="6" fill="#8fa3b6"/><circle cx="50" cy="44" r="28" fill="url(#gG)"/><ellipse cx="50" cy="54" rx="13" ry="9" fill="#eef3f7"/>${GE(39,40)}${GE(61,40)}<ellipse cx="50" cy="50" rx="5" ry="3.6" fill="#1b1b2a"/>${SM(50,57)}${B(30,51)}${B(70,51)}<path d="M38 54 L24 50 M38 57 L24 59 M62 54 L76 50 M62 57 L76 59" stroke="#7a8a99" stroke-width="1.4" stroke-linecap="round"/>${HL(38,24,10,5)}`,
+redpanda:()=>`${SH()}<path d="M70 84 q22-6 24-26 q-10 6-18 4Z" fill="url(#gR)"/><path d="M84 66 l6-2 M80 74 l7-1" stroke="#7a2e14" stroke-width="3"/><ellipse cx="50" cy="82" rx="24" ry="14" fill="#6b2b16"/><path d="M18 30 L22 8 L40 22Z" fill="url(#gR)"/><path d="M82 30 L78 8 L60 22Z" fill="url(#gR)"/><path d="M23 26 L25 14 L34 22Z M77 26 L75 14 L66 22Z" fill="#fff"/><ellipse cx="50" cy="46" rx="34" ry="29" fill="url(#gR)"/><ellipse cx="34" cy="40" rx="8" ry="6" fill="#fff"/><ellipse cx="66" cy="40" rx="8" ry="6" fill="#fff"/><ellipse cx="50" cy="60" rx="15" ry="11" fill="#fff"/>${GE(36,48,.9)}${GE(64,48,.9)}<ellipse cx="50" cy="56" rx="4.6" ry="3.4" fill="#1b1b2a"/>${SM(50,62)}${HL(36,26,9,4)}`,
+shark:()=>`${SH(94,36)}<path d="M8 60 C14 34 60 26 86 46 C94 52 94 60 86 64 C66 76 26 78 8 60Z" fill="url(#gS)"/><path d="M20 64 C40 74 66 72 84 62 C70 72 40 76 22 68Z" fill="#f2f7fb"/><path d="M44 34 L54 10 Q60 24 60 36Z" fill="#4d7394"/><path d="M10 60 L0 44 Q4 60 0 76Z" fill="#4d7394"/>${GE(70,48,.9)}${B(70,56)}<path d="M76 60 q6 4 12 0" stroke="#1b1b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M46 50 q2 6 0 10 M52 50 q2 6 0 10" stroke="#4d7394" stroke-width="2" fill="none"/>${HL(46,38,14,4,-10)}`,
+jelly:()=>`${SH(96,22)}${[28,40,50,60,72].map((x,i)=>`<path d="M${x} 58 q${i%2?6:-6} 12 0 22 q${i%2?-6:6} 8 0 14" stroke="#ff8fbf" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".85"/>`).join('')}<path d="M16 56 C16 18 84 18 84 56 Q76 62 67 56 Q58 62 50 56 Q42 62 33 56 Q24 62 16 56Z" fill="url(#gP)"/>${GE(40,42,.85)}${GE(60,42,.85)}${SM(50,49)}${B(30,48)}${B(70,48)}${HL(34,30,10,5)}`,
+fish:(c)=>`${SH(92,26)}<path d="M76 50 L98 32 Q92 50 98 68Z" fill="url(#gO)"/><ellipse cx="46" cy="50" rx="36" ry="27" fill="url(#gO)"/><path d="M36 26 q12-14 26 0" fill="url(#gO)"/><path d="M30 28 q7 22 0 44" stroke="#fff" stroke-width="6" fill="none" opacity=".75"/>${GE(22,44,.9)}${B(24,56)}${HL(46,34,12,5,-10)}`,
+turtle:()=>`${SH(94,34)}<ellipse cx="82" cy="54" rx="13" ry="12" fill="url(#gGr)"/>${GE(86,51,.7)}<ellipse cx="22" cy="76" rx="10" ry="6" fill="url(#gGr)"/><ellipse cx="72" cy="78" rx="10" ry="6" fill="url(#gGr)"/><ellipse cx="46" cy="60" rx="33" ry="25" fill="#3c9a62"/><path d="M28 52 L46 42 L64 52 L60 70 L32 70Z" fill="url(#gGr)"/>${HL(40,44,12,4,-10)}`,
+octo:()=>`${SH(96,30)}${[18,33,50,67,82].map(x=>`<path d="M${x} 58 q-5 16 4 28" stroke="#9b85f0" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="50" cy="42" r="29" fill="url(#gPu)"/>${GE(40,42)}${GE(60,42)}${SM(50,52)}${B(29,50)}${B(71,50)}${HL(38,22,10,5)}`,
+crab:()=>`${SH(94,32)}<ellipse cx="50" cy="62" rx="31" ry="21" fill="url(#gR)"/><circle cx="16" cy="38" r="12" fill="url(#gR)"/><circle cx="84" cy="38" r="12" fill="url(#gR)"/><path d="M10 34 l12 4 M90 34 l-12 4" stroke="#fff" stroke-width="3"/><line x1="40" y1="46" x2="38" y2="32" stroke="#e0603a" stroke-width="3.5"/><line x1="60" y1="46" x2="62" y2="32" stroke="#e0603a" stroke-width="3.5"/>${GE(38,29,.8)}${GE(62,29,.8)}${SM(50,68)}${B(34,64)}${B(66,64)}${HL(40,50,10,4,-10)}`
+});
+
+const ic=(k,a)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${A[k](a)}</svg>`;
+const put=(k,x,y,s=1,a)=>`<g transform="translate(${x} ${y}) scale(${s})">${A[k](a)}</g>`;
+const tagT=(x,y,t,c='#fff')=>{const w=30+[...t].reduce((a,ch)=>a+(/[\u3000-\u9fff]/.test(ch)?18:ch===' '?5:11),0);return `<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-17" width="${w}" height="34" rx="12" fill="${c}" stroke="#2b3a55" stroke-width="2.5"/><circle cx="${-w/2+10}" cy="0" r="4" fill="#2b3a55"/><text x="7" y="7" text-anchor="middle" font-size="19" font-weight="900" fill="#2b3a55" font-family="Noto Sans TC,sans-serif">${t}</text></g>`};
+const lbl=(x,y,t,s=17)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="900" fill="#173b57" font-family="Noto Sans TC,sans-serif">${t}</text>`;
+const SC=(bg,body)=>`<svg viewBox="0 0 320 210" role="img"><rect width="320" height="210" fill="${bg}"/>${[[30,30,6],[290,40,9],[260,170,5],[50,180,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".7"/>`).join('')}<path d="M0 178 Q40 166 80 178 T160 178 T240 178 T320 178 V210 H0Z" fill="#fff" opacity=".55"/>${body}</svg>`;
+Object.assign(A,{receipt:()=>`<path d="M22 8 h56 v84 l-7-6 -7 6 -7-6 -7 6 -7-6 -7 6 -7-6 -7 6Z" fill="url(#gW)" stroke="#c7d3df" stroke-width="2"/>${[26,38,50,62].map(y=>`<rect x="32" y="${y}" width="${y==62?20:36}" height="5" rx="2.5" fill="#b8c6d4"/>`).join('')}<text x="62" y="76" font-size="13" font-weight="900" fill="#2b3a55" font-family="sans-serif">$</text>`,
+lock:()=>`<path d="M32 44 V32 a18 18 0 0 1 36 0 V44" stroke="#9fb2c4" stroke-width="8" fill="none"/><rect x="20" y="42" width="60" height="48" rx="12" fill="url(#gY)"/><circle cx="50" cy="62" r="6" fill="#8a6500"/><rect x="47" y="64" width="6" height="12" rx="3" fill="#8a6500"/>`});
+
+const QART=[
+ ()=>SC('#ffe9d6',put('bowl',14,40,.82)+tagT(55,150,'$148')+put('bowl',116,40,.82)+tagT(157,150,'$100','#fff1bf')+put('bowl',218,40,.82)+tagT(259,150,'$178')),
+ ()=>SC('#e3f8e0',put('bag',30,40,1.1)+put('leaf',160,30,.7)+put('seal',190,80,1)+lbl(90,32,'膠袋要收費！')),
+ ()=>SC('#e8f0ff',put('bowl',16,30,.75)+put('cup',80,40,.6)+tagT(80,150,'套餐 $128','#fff1bf')+put('bowl',176,30,.75)+put('cup',246,40,.6)+tagT(205,150,'$108')+tagT(286,150,'$30')+lbl(160,90,'VS',26)),
+ ()=>SC('#fff1f6',put('bowl',20,46,1.05)+lbl(72,40,'晚餐')+put('panda',170,30,.62)+put('panda',220,30,.62)+put('panda',195,92,.62)+lbl(245,40,'第三隻公仔？')),
+ ()=>SC('#e0f4ff',put('card',20,40,1.2)+tagT(80,162,'餘額 $65','#fff1bf')+put('fries',190,36,1)+tagT(240,162,'$48')),
+ ()=>SC('#fff6db',put('piggy',22,46,1.15)+put('gift',170,30,.6)+put('gift',230,60,.55)+tagT(84,26,'預算 $200','#fff1bf')+tagT(240,165,'已用 $135')),
+ ()=>SC('#e3f7f3',put('penguin',30,46,1.15)+put('clock',180,40,1)+lbl(230,165,'冷靜 30 秒',20)),
+ ()=>SC('#ffe9f0',put('gift',30,44,1.1)+put('heart',170,30,.7)+put('panda',200,90,.8)+lbl(220,40,'送給家人')),
+ ()=>SC('#eef0ff',put('card',30,40,1.05)+lbl(160,110,'=',40)+put('coin',190,50,1)),
+ ()=>SC('#fff0e3',put('choco',20,50,1.15,6)+tagT(78,172,'6粒 $90')+put('choco',180,50,1.15,10)+tagT(238,172,'10粒 $140','#fff1bf')),
+ ()=>SC('#e8fff4',put('panda',20,48,.8)+put('panda',110,48,.8)+put('panda',200,48,.8)+lbl(160,36,'買二送一！',22)+tagT(160,165,'每件 $60','#fff1bf')),
+ ()=>SC('#ffe9e9',put('shop',40,24,1.4)+`<g transform="rotate(-8 230 70)"><rect x="180" y="44" width="110" height="52" rx="12" fill="#ef5a5a"/>${lbl(235,78,'限量！最後一件！',15).replace('#173b57','#fff')}</g>`+put('jelly',210,110,.7)),
+ ()=>SC('#e0f4ff',put('gift',30,40,1.05)+lbl(82,98,'?',44).replace('#173b57','#fff')+tagT(82,168,'盲盒 $110','#fff1bf')+put('panda',190,40,1.05)+tagT(242,168,'自選 $150')),
+ ()=>SC('#f2ebff',put('tshirt',30,40,1.2)+tagT(90,165,'$150')+`<circle cx="230" cy="90" r="52" fill="#ff7f61"/>`+lbl(230,86,'八折',30).replace('#173b57','#fff')+lbl(230,116,'80%',20).replace('#173b57','#fff')),
+ ()=>SC('#fff6db',put('bowl',20,40,1)+`<rect x="150" y="80" width="150" height="34" rx="17" fill="#fff"/><rect x="150" y="80" width="112" height="34" rx="17" fill="#4fd1b0"/>`+lbl(225,70,'$90 / $120',20)+lbl(225,145,'用了多少 %？',18)),
+ ()=>SC('#e3f8e0',`<circle cx="100" cy="105" r="70" fill="#fff"/><path d="M100 105 L100 35 A70 70 0 1 1 33 127Z" fill="#ff7f61"/>`+lbl(122,110,'60%',26).replace('#173b57','#fff')+put('bowl',200,40,.9)+tagT(250,165,'$200 預算','#fff1bf')),
+ ()=>SC('#e8f0ff',put('bag',30,44,1.05)+put('card',150,34,.7)+put('lock',214,80,.85)+lbl(250,48,'保管好！')),
+ ()=>SC('#fff6db',put('coin',20,56,.9)+put('note',110,56,.95)+put('card',214,50,.95)+lbl(264,40,'非現金？')),
+ ()=>SC('#f2ebff',put('shop',24,30,1.25)+put('receipt',190,40,1.2)+lbl(240,190,'收據')),
+ ()=>SC('#e3f7f3',put('bowl',20,46,1)+put('shop',140,30,.9)+put('seal',230,80,.85)+lbl(70,36,'廚師')+lbl(185,26,'售貨員')),
+ ()=>SC('#fff1f6',put('piggy',26,48,1.1)+lbl(160,110,'→',40)+put('bag',196,52,.95)+tagT(80,32,'① 先儲','#fff1bf')+tagT(246,32,'② 後用')),
+ ()=>SC('#e0f4ff',put('panda',10,80,.85)+put('panda',90,80,.85)+put('bag',196,60,1)+`<rect x="30" y="18" width="170" height="40" rx="18" fill="#fff"/>`+lbl(115,44,'大家都買了！',18)),
+ ()=>SC('#ffe9e9',put('panda',30,40,1.05)+`<path d="M140 70 l14 14 -10 8 16 14" stroke="#ef5a5a" stroke-width="5" fill="none" stroke-linecap="round"/>`+put('receipt',200,40,1.1)+lbl(250,30,'帶收據')),
+ ()=>SC('#e3f8e0',put('panda',24,50,1)+put('heart',150,40,.7)+put('turtle',210,80,.95)+lbl(215,36,'保育')),
+ ()=>SC('#fff0e3',put('panda',10,60,.85)+put('coin',115,30,.7)+put('panda',200,60,.85)+lbl(160,140,'借錢？',22)),
+ ()=>SC('#e3f8e0',`<circle cx="100" cy="105" r="70" fill="#5ab8ff"/><path d="M100 105 L100 35 A70 70 0 0 1 166.6 126.6Z" fill="#ff9fc0"/><path d="M100 105 L166.6 126.6 A70 70 0 0 1 141 162Z" fill="#ffd54f"/>`+lbl(70,120,'晚餐',18).replace('#173b57','#fff')+lbl(130,85,'手信',16)+put('piggy',200,56,1)+tagT(250,170,'儲 $100','#fff1bf'))
+
+];
+/* ---------- 資料 ---------- */
+const KEY='opfin-v1';
+const RESTS=[
+ ['熊貓薈 Club Panda','海濱樂園','亞洲菜、燒味、點心、熊貓造型包；先付款後取餐','panda'],
+ ['海洋冰室 Café Ocean','南朝坊 · 海洋天地','港式及東南亞菜，可坐200多人，有海景；食評所見主食約 $148–$178','dolphin'],
+ ['灣景餐廳 The Bayview','南朝坊 · 海洋天地','環球美食，開放式廚房，海景（營業日子要先查詢）','fish'],
+ ['冰極餐廳 Tuxedos','南朝坊 · 冰極天地','國際菜，可以一邊用餐一邊觀賞企鵝','penguin'],
+ ['海龍王餐廳 Neptune\'s','海濱樂園 · 夢幻水都','中菜，全港最大水族館餐廳；較高消費','octo'],
+ ['爐炭燒 Ginger Grill','海濱樂園 · 夢幻水都','炭燒菜式','bowl'],
+ ['水都餅店 Aqua City Bakery','海濱樂園 · 夢幻水都','麵包、甜品、飲品','cup'],
+ ['小食亭','各區','熱狗、炸雞薯條等；食評所見燒味飯約 $100','fries']
+];
+const SHOPS=[
+ ['海濱禮品店 Waterfront Gifts','海濱樂園 · 夢幻水都','各主題紀念品，適合買給家人和朋友','gift'],
+ ['深海寶藏 Deep Sea Traders','海濱樂園 · 海洋奇觀旁','海洋動物公仔及主題精品','jelly'],
+ ['四川奇珍館商店','海濱樂園 · 亞洲動物天地','大熊貓、小熊貓產品','panda'],
+ ['海洋天堂 Ocean Paradise','南朝坊 · 海洋天地','海豹、海豚主題衣物、抱枕、雨傘','seal'],
+ ['冰極天地商店','南朝坊 · 冰極天地','企鵝主題產品','penguin'],
+ ['雨林商店','南朝坊 · 熱帶雨林天地','雨林保育產品、巨嘴鳥紀念品','leaf'],
+ ['樹懶與好友商店','海濱樂園','樹懶主題產品','turtle']
+];
+const TH=['理財態度、動機與行為','貨幣與銀行','收入與工作','儲蓄與投資','支出與信貸','消費者權利與責任','財務規劃','保障與風險'];
+/* 上傳到 Google 試算表：老師在 Google 表單「取得預先填入的連結」，每格填入代號 CLASS、GROUP、POINTS、SPEND、BADGES、REWARD、REFLECT、DETAIL，再把連結貼在下面 */
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSc0i49tRJYAr6KBRWp-DPXu4qZWY0gKDVycwfhy-DN7LIdB5Q/viewform?usp=pp_url&entry.995798284=CLASS&entry.1886422504=GROUP&entry.248663570=POINTS&entry.607246078=SPEND&entry.666985924=BADGES&entry.198103616=REWARD&entry.1900058178=REFLECT&entry.1267655600=DETAIL';
+function uploadUrl(){
+ const base=FORM_URL||S.cfg.form||'';if(!base)return '';
+ const b=badges(),r=S.reflect||{},tot=budget('dinner')+budget('gift'),used=spent('dinner')+spent('gift');
+ const V={CLASS:S.setup.cls,GROUP:S.setup.group||'（未填）',POINTS:String(points()),
+  SPEND:`晚餐 ${money(spent('dinner'))}／${money(budget('dinner'))}；手信 ${money(spent('gift'))}／${money(budget('gift'))}；剩餘 ${money(tot-used)}；儲蓄目標 ${S.plan!=null?money(S.plan):'未定'}`,
+  BADGES:BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無',REWARD:virtues().map(x=>x.n+' +'+x.v).join('；'),
+  REFLECT:S.reflect?`滿意 ${r.sat}/5；後悔：${r.reg}；剩錢：${r.use}；${r.text}`:'未完成',DETAIL:summary()};
+ try{const u=new URL(base);for(const [k,v] of [...u.searchParams]){const t=v.trim().toUpperCase();if(V[t]!=null)u.searchParams.set(k,V[t])}u.searchParams.set('usp','pp_url');return u.toString()}catch(e){return ''}
+}
+const DINE=[['海濱樂園',[['威威列車小食亭前',50],['熊貓薈餐廳外',24],['幻彩旋轉馬旁邊',36],['香港老大街門口',54],['香港老大街內電車附近',85],['海洋列車對出小食亭',24],['海龍王餐廳往四川奇珍館方向轉右',30]]],
+ ['高峰樂園',[['冰極餐廳外',24],['極地時速旁邊',100],['金香雞小食亭、雪糕樂小食亭右邊',70],['超速旋風旁邊',24],['超速旋風旁邊（另一位置）',18]]]];
+const PF=[
+ ['熊貓生日杯子蛋糕',58,'水都餅店、熊貓薈','2026年夏季限定','cup'],
+ ['冰凍大西瓜',78,'指定小食亭','2026年7月','fries'],
+ ['熊貓小食拼盤',148,'熊貓薈','2026年7月','panda'],
+ ['熊貓迷你漢堡',158,'熊貓薈','2026年7月','panda'],
+ ['乾炒牛河',148,'海洋冰室','網上食評','bowl'],
+ ['海南雞飯',178,'海洋冰室','2025年9月食評','bowl'],
+ ['熊貓朱古力慕絲杯',68,'園內','2025年4月期間限定','cup'],
+ ['紅豆糯米糍',38,'園內','2025年4月期間限定','bowl']
+];
+const PG=[
+ ['熊貓刺繡襟章',45,'2025年4月','star'],
+ ['刺繡鎖匙扣（盲盒）',90,'2026年7月','gift'],
+ ['行李牌',90,'2026年7月','bag'],
+ ['水樽',100,'2026年7月','cup'],
+ ['熊貓公仔鎖匙扣（盲盒）',110,'2026年7月','panda'],
+ ['毛公仔鎖匙扣',150,'2026年7月','panda'],
+ ['摺傘',150,'2025年4月','shop'],
+ ['兒童T恤',230,'2025年4月','tshirt'],
+ ['成人T恤',250,'2026年7月','tshirt'],
+ ['流動充電器',388,'2025年4月','card'],
+ ['仿真熊貓BB公仔',1888,'2025年4月','panda']
+];
+const QS=[
+ {t:6,g:4,q:'晚餐預算每人 $120。哪個選擇不會超支？',o:['$148 炒牛河','$100 燒味飯','$178 海南雞飯'],a:1,e:'$100 少於 $120，還剩 $20。'},
+ {t:4,g:4,q:'園內膠袋要收費，買完手信最好怎樣做？',o:['再買一個膠袋','使用自備的環保袋','拿在手上四處走'],a:1,e:'自備環保袋，既節省金錢又環保！'},
+ {t:4,g:4,q:'選套餐（包飲品）還是單點？選套餐可節省多少錢？',o:['$10','$20','$30'],a:0,e:'$108 + $30 = $138；$138 − $128 = $10。'},
+ {t:0,g:4,q:'以下哪一項是「需要」？',o:['第三隻熊貓公仔','晚餐','限量版鎖匙扣'],a:1,e:'吃飯是維持生活的需要；其餘是想要。'},
+ {t:1,g:4,q:'卡內還有 $65，買了 $48 小食，餘額是多少？',o:['$27','$17','$23'],a:1,e:'$65 − $48 = $17。'},
+ {t:6,g:4,q:'手信預算 $200，已經用了 $135，還可以用多少？',o:['$65','$75','$55'],a:0,e:'$200 − $135 = $65。'},
+ {t:0,g:4,q:'買手信前「冷靜 30 秒」有甚麼好處？',o:['可以排隊快一點','避免衝動購物，想清楚才購買','店員會減價'],a:1,e:'停一停，問自己這是需要還是想要。'},
+ {t:0,g:4,q:'送手信給家人，最重要的是甚麼？',o:['選最貴的一件','想想對方需要甚麼，表達心意','買最多數量'],a:1,e:'價錢貴不貴不是重點，實用和心意才最重要。'},
+ {t:1,g:4,q:'用卡或手機付款，是否也在使用真錢？',o:['是，同樣是真錢','不是，不用計算','只有現金才算是錢'],a:0,e:'電子付款同樣會減少你的金錢，更要留意餘額。'},
+ {t:4,g:5,q:'哪一盒朱古力每粒較便宜？',o:['6粒裝','10粒裝','價錢相同'],a:1,e:'$90 ÷ 6 = $15；$140 ÷ 10 = $14，10粒裝每粒便宜 $1。'},
+ {t:4,g:5,q:'公仔每件 $60，「買二送一」。買3件實付多少？',o:['$180','$120','$60'],a:1,e:'只付2件錢：$60 × 2 = $120（平均每件 $40）。'},
+ {t:5,g:5,q:'店舖寫着「限量！最後一件！」，你應該怎樣做？',o:['立即購買，不用多想','先問自己是需要還是想要，預算是否足夠','買兩件'],a:1,e:'「限量」是推銷手法，目的是令你急着購買。'},
+ {t:5,g:5,q:'公仔鎖匙扣盲盒 $110，可自選款式的毛公仔鎖匙扣 $150。買盲盒前要注意甚麼？',o:['一定會抽到最想要的款式','可能抽到重複或不喜歡的款式','盲盒一定比較划算'],a:1,e:'盲盒較便宜，但不能揀款式；想清楚自己是否接受抽到其他款式。'},
+ {t:4,g:6,q:'原價 $150 的T恤打八折，要付多少？',o:['$120','$130','$80'],a:0,e:'$150 × 0.8 = $120。'},
+ {t:6,g:6,q:'晚餐預算 $120，用了 $90，即是用了預算的百分之幾？',o:['75%','90%','25%'],a:0,e:'$90 ÷ $120 = 0.75 = 75%。'},
+ {t:6,g:6,q:'$200 預算，晚餐佔 60%，晚餐可用多少？',o:['$60','$120','$140'],a:1,e:'$200 × 60% = $120。'},
+ {t:7,g:4,q:'玩機動遊戲前，錢包和八達通應該放在哪裏？',o:['放在褲袋，不用理會','放入有拉鍊的袋，或交給老師保管','放在排隊位置，稍後再拿'],a:1,e:'機動遊戲會搖動，財物容易掉下；預先保管好，可減少損失的風險。'},
+ {t:1,g:4,q:'以下哪一種是「非現金」付款方法？',o:['$10 硬幣','八達通','$20 紙幣'],a:1,e:'八達通和電子錢包都是非現金付款，但同樣是在使用真錢。'},
+ {t:5,g:4,q:'買完手信，收銀員沒有給你收據，你應該怎樣做？',o:['有禮貌地向店員索取收據','不用理會','大聲投訴'],a:0,e:'收據證明你買了甚麼、價錢多少，貨品有問題要退換時會用到。'},
+ {t:2,g:4,q:'在海洋公園裏，誰是透過「工作賺取收入」？',o:['排隊的遊客','餐廳廚師和售貨員','觀看表演的小朋友'],a:1,e:'員工付出勞力工作，才會有收入；金錢得來不易。'},
+ {t:3,g:4,q:'「先儲蓄、後消費」是甚麼意思？',o:['先留下要儲蓄的錢，餘下的才使用','用剩的錢才儲蓄','不用儲蓄'],a:0,e:'出發前定好要儲蓄多少，餘下的才用來消費。'},
+ {t:0,g:4,q:'同學說：「大家都買了，你也買吧！」你應該怎樣做？',o:['立即購買，不想與別人不同','想想自己是否需要、預算是否足夠','向別人借錢購買'],a:1,e:'買不買應按自己的需要和預算決定，不必跟隨別人。'},
+ {t:5,g:5,q:'回家後才發現新買的公仔破損了，應該怎樣做？',o:['帶同收據，盡快回店舖查詢更換','自己黏好','把它丟掉'],a:0,e:'消費者有權要求合理處理；記得保留收據和包裝。'},
+ {t:2,g:5,q:'海洋公園是一間慈善機構，你付的錢有部分用來做甚麼？',o:['照顧動物和支持保育工作','全部退還給遊客','沒有任何用途'],a:0,e:'門票和消費收入幫助公園運作、照顧動物和推動保育。'},
+ {t:4,g:5,q:'想向同學借錢買手信，最好怎樣做？',o:['借愈多愈好','盡量不借；真的要借就記錄下來，按時歸還','借了不用還'],a:1,e:'借錢要歸還，也會影響信用；量入為出最好。'},
+ {t:6,g:6,q:'全組有 $1000：晚餐 $600、手信 $300、儲蓄 $100。儲蓄佔百分之幾？',o:['10%','30%','60%'],a:0,e:'$100 ÷ $1000 = 10%。'}
+
+];
+const BADGES=[['star','格價達人','比較3個晚餐選擇及2件手信'],['coin','找贖神算','自己正確計算找贖'],['bag','精明消費者','晚餐和手信都沒有超支'],['gift','送禮有心人','買了一份送給別人的手信'],['octo','理財博士','答對8題或以上，正確率達八成'],['piggy','儲蓄之星','完成任務後達到預算計劃的儲蓄目標']];
+const DEF={setup:{group:'',cls:'4A',members:6,names:''},cfg:{dinner:120,gift:80},menu:[],pick:null,change:null,compare:[],gcmp:[],gpick:null,checks:[false,false,false],rc:[false,false,false],plan:null,txns:[],quiz:{},qpick:{},qi:0,reflect:null,view:'home'};
+let S;
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEF)}
+if(!S.qpick)S.qpick={};if(!S.rc)S.rc=[false,false,false];if(!S.gcmp)S.gcmp=[];if(S.gpick===undefined)S.gpick=null;if(S.plan===undefined)S.plan=null;
+const save=()=>{const el=document.getElementById('saveChip');try{localStorage.setItem(KEY,JSON.stringify(S));if(el){el.textContent='✓ 已自動儲存 '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});el.className='save ok'}}catch(e){if(el){el.textContent='⚠ 未能儲存，請通知老師';el.className='save bad'}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
+const grade=()=>+S.setup.cls[0]||4;
+const budget=t=>(+S.cfg[t]||0)*(+S.setup.members||1);
+const spent=t=>S.txns.filter(x=>x.type===t).reduce((a,b)=>a+(+b.price||0),0);
+const myQs=()=>QS.map((q,i)=>({...q,i})).filter(q=>q.g<=grade());
+
+const MAS=(cls='')=>`<div class="mas ${cls}"><img src="huazai-half.png" alt="華仔"></div>`;
+window.__dol=ic('dolphin');
+const say=(t,cls='')=>`<div class="tip ${cls}">${MAS('bob')}<div class="bubble">${t}</div></div>`;
+function badges(){
+ const qa=Object.values(S.quiz),qc=qa.filter(Boolean).length;
+ const tot=budget('dinner')+budget('gift'),left=tot-spent('dinner')-spent('gift');
+ const hasD=S.txns.some(x=>x.type==='dinner'),hasG=S.txns.some(x=>x.type==='gift');
+ return [S.menu.length>=3&&S.gcmp.length>=2,!!(S.change&&S.change.ok),hasD&&hasG&&spent('dinner')<=budget('dinner')&&spent('gift')<=budget('gift'),S.txns.some(x=>x.type==='gift'&&x.who&&x.who!=='自己'),qc>=8&&qc/Math.max(qa.length,1)>=.8,hasD&&hasG&&left>=Math.max(S.plan||0,tot*.05)];
+}
+function virtues(){
+ const b=badges(),r=S.reflect||{};
+ return [['仁愛','heart',[b[3],r.use==='捐給保育基金／慈善機構'],'送禮時顧及別人、願意分享'],
+ ['智慧','octo',[b[0],b[1],b[4]],'格價、計找贖、理財問答'],
+ ['節制','piggy',[S.checks.every(Boolean),b[2],b[5]],'冷靜想清楚、不超支、達到儲蓄目標'],
+ ['公義','receipt',[S.rc.every(Boolean),!!S.reflect],'守規則、核對收據、誠實反思']].map(([n,i,c,d])=>({n,i,d,v:c.filter(Boolean).length,m:c.length}));
+}
+function points(){
+ let p=Math.min(S.menu.length,3)*5+(S.pick!=null?10:0)+(S.change&&S.change.ok?15:0)+Math.min(S.gcmp.length,3)*5+(S.gpick!=null?10:0)+(S.checks.every(Boolean)?10:0)+Math.min(S.txns.length,5)*5+Object.values(S.quiz).filter(Boolean).length*5+(S.reflect?20:0)+(S.plan!=null?10:0)+S.rc.filter(Boolean).length*5;
+ return p+badges().filter(Boolean).length*10;
+}
+const MIS=[
+ ['setup','star','小組登記','組名、班別、人數',()=>!!S.setup.group],
+ ['plan','piggy','預算計劃','先儲蓄，後消費',()=>S.plan!=null],
+ ['dinner','bowl','晚餐偵探','比較3個餐牌選擇',()=>S.pick!=null],
+ ['change','receipt','埋單核對','計找贖、看收據',()=>!!(S.change&&S.change.ok)&&S.rc.every(Boolean)],
+ ['three','penguin','購物前三問','冷靜想清楚',()=>S.checks.every(Boolean)],
+ ['compare','gift','手信比一比','比較不同手信的價值',()=>S.gpick!=null],
+ ['buy','bag','記錄消費','買一件記一件',()=>S.txns.length>0],
+ ['quiz','octo','理財挑戰','圖文問答',()=>Object.keys(S.quiz).length>=5],
+ ['reflect','sun','回程反思','今天用得好嗎？',()=>!!S.reflect]
+];
+/* 闖關地圖 */
+const LV=[[170,170],[500,120],[830,210],[770,450],[440,500],[170,680],[360,900],[690,860],[850,1080]];
+const unlocked=i=>!!S.cfg.free||i===0||MIS[i-1][4]();
+function crPath(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d}
+function mapSVG(){
+ const done=MIS.map(m=>m[4]()),cur=MIS.findIndex((m,i)=>unlocked(i)&&!done[i]);
+ let lastDone=-1;done.forEach((d,i)=>{if(d&&(i===0||lastDone===i-1))lastDone=i});
+ const isle=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y+10}" rx="${rx+16}" ry="${ry+12}" fill="#bfe9ff" opacity=".8"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#ffe2a8"/><ellipse cx="${x-8}" cy="${y-10}" rx="${rx*.82}" ry="${ry*.7}" fill="#8fdc7a"/><ellipse cx="${x-30}" cy="${y-22}" rx="${rx*.4}" ry="${ry*.25}" fill="#b6ec9c" opacity=".8"/>`;
+ const palm=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 q6-40 -4-70" stroke="#a0784a" stroke-width="9" fill="none" stroke-linecap="round"/>${[-60,-20,20,60,100].map(a=>`<ellipse cx="${-4+26*Math.cos(a*Math.PI/180-Math.PI/2)}" cy="${-70+12*Math.sin(a*Math.PI/180)}" rx="28" ry="9" fill="#4cb36a" transform="rotate(${a-90+90} ${-4+26*Math.cos(a*Math.PI/180-Math.PI/2)} ${-70+12*Math.sin(a*Math.PI/180)})"/>`).join('')}</g>`;
+ const wav=(x,y)=>`<path d="M${x} ${y} q12-10 24 0 t24 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>`;
+ const node=(m,i)=>{const [x,y]=LV[i],d=done[i],u=unlocked(i),c=i===cur;
+  const fill=d?'url(#gY)':c?'url(#gC)':u?'url(#gB)':'#c3ccd6';
+  return `<g class="lv" ${u?`data-go="m-${m[0]}"`:`data-lock="${i}"`} role="button" tabindex="0" aria-label="第${i+1}關 ${m[2]}${d?' 已完成':u?'':' 未解鎖'}" style="cursor:pointer">
+  ${c?`<circle cx="${x}" cy="${y}" r="78" fill="#ff7f61" opacity=".35" class="pulse"/>`:''}
+  <ellipse cx="${x}" cy="${y+56}" rx="58" ry="12" fill="#0b2536" opacity=".15"/>
+  <circle cx="${x}" cy="${y+6}" r="64" fill="${d?'#d89b00':c?'#c94a2e':u?'#1f6fb8':'#98a3ae'}"/>
+  <circle cx="${x}" cy="${y}" r="64" fill="${fill}" stroke="#fff" stroke-width="7"/>
+  <g transform="translate(${x-34} ${y-40}) scale(.68)" opacity="${u?1:.45}">${A[m[1]]()}</g>
+  <circle cx="${x+46}" cy="${y-46}" r="24" fill="${d?'#22b07d':u?'#ff7f61':'#7b8794'}" stroke="#fff" stroke-width="4"/>
+  <text x="${x+46}" y="${y-38}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Noto Sans TC,sans-serif">${i+1}</text>
+  ${!u?`<g transform="translate(${x-20} ${y+4}) scale(.42)">${A.lock()}</g>`:''}
+  ${d?`<g transform="translate(${x-60} ${y-112})">${[0,1,2].map(k=>`<g transform="translate(${k*40} ${k===1?-8:0}) scale(.4)">${A.star()}</g>`).join('')}</g>`:''}
+  <rect x="${x-80}" y="${y+76}" width="160" height="40" rx="20" fill="#fff" stroke="${d?'#22b07d':c?'#ff7f61':'#d6ecf7'}" stroke-width="4"/>
+  <text x="${x}" y="${y+104}" text-anchor="middle" font-size="22" font-weight="900" fill="${u?'#173b57':'#8a97a3'}" font-family="LXGW WenKai TC,Noto Sans TC,sans-serif">${m[2]}</text>
+  ${c?`<image href="huazai.png" x="${x-140}" y="${y-110}" width="62" height="150" class="hop"/>`:''}
+  </g>`};
+ const all=crPath(LV),dn=lastDone>=0?crPath(LV.slice(0,lastDone+2>LV.length?LV.length:lastDone+2)):'';
+ return `<svg viewBox="0 0 1000 1220" role="img" aria-label="九關闖關地圖" style="width:100%;height:auto;display:block;border-radius:34px">
+ <defs><linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#2a9df4"/></linearGradient></defs>
+ <rect width="1000" height="1220" fill="url(#gSea)"/>
+ ${[[80,60],[640,60],[300,330],[880,360],[60,520],[600,700],[930,760],[120,1130],[480,1180],[300,1040],[900,560]].map(([x,y])=>wav(x,y)).join('')}
+ ${isle(170,190,140,90)}${isle(500,150,130,80)}${isle(830,235,140,95)}${isle(770,470,130,90)}${isle(440,520,150,90)}${isle(170,700,140,95)}${isle(360,920,150,90)}${isle(690,880,140,90)}${isle(850,1095,140,90)}
+ ${palm(60,170,.9)}${palm(950,210,.8)}${palm(300,520,.8)}${palm(560,890,.8)}${palm(960,1080,.75)}
+ ${put('wheel',570,-40,1.3)}<line x1="0" y1="20" x2="1000" y2="-10" stroke="#5b7890" stroke-width="3"/>${put('cable',230,-10,.8)}
+ ${put('dolphin',600,280,1.2)}${put('seal',30,420,1.2)}${put('penguin',880,620,1.1)}${put('panda',30,880,1.2)}${put('jelly',290,320,.9)}${put('turtle',560,640,1.1)}${put('fish',560,1010,.9)}${put('octo',880,860,1)}${put('shark',300,1070,1.3)}${put('redpanda',30,1090,.95)}${put('crab',120,280,.7)}
+ <path d="${all}" stroke="#fff" stroke-width="14" fill="none" stroke-dasharray="4 26" stroke-linecap="round" opacity=".95"/>
+ ${dn?`<path d="${dn}" stroke="#ffd54f" stroke-width="16" fill="none" stroke-linecap="round" opacity=".95"/>`:''}
+ ${MIS.map(node).join('')}
+ <g transform="translate(620 1170)"><rect x="-90" y="-30" width="180" height="56" rx="18" fill="${done.every(Boolean)?'url(#gY)':'#fff'}" stroke="#a0784a" stroke-width="5"/><text x="0" y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#7a4b12" font-family="LXGW WenKai TC,Noto Sans TC,sans-serif">寶藏終點</text></g>
+ </svg>`;
+}
+
+const TABS=[['home','任務','star'],['wallet','錢包','piggy'],['quiz','問答','octo'],['result','成果','shell'],['info','園區','wheel']];
+function go(v){S.view=v;save();render()}
+function header(){
+ $('grpChip').textContent=S.setup.group?`${S.setup.cls} · ${S.setup.group}`:'未登記小組';
+ $('ptsChip').textContent='★ '+points()+' 積分';
+ const cur=S.view.startsWith('m-')?(S.view==='m-quiz'?'quiz':'home'):S.view;
+ $('tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" aria-current="${cur===k}">${ic(i)}${l}</button>`).join('');
+}
+const back=`<button class="ghost back" data-go="home">← 返回地圖</button>`;
+const ROLES=[['讀題員','讀出任務和題目'],['計算員','負責計算價錢'],['記錄員','操作 iPad 輸入'],['檢查員','檢查預算和收據']];
+const members=()=>{const n=String(S.setup.names||'').split(/[,，、\s]+/).filter(Boolean);const m=+S.setup.members||6;return Array.from({length:m},(_,i)=>n[i]||('組員'+(i+1)))};
+const roleRow=i=>{const m=members();return `<div class="roles"><b>本關崗位</b>${ROLES.map((r,k)=>`<span title="${r[1]}"><em>${r[0]}</em>${esc(m[(i*ROLES.length+k)%m.length])}</span>`).join('')}<span class="note" style="background:none">其他組員：一起觀察和討論</span></div>`};
+const MTH={plan:[6,3],dinner:[4],change:[5,4],three:[0],compare:[4,5],buy:[6,4],reflect:[0,3]};
+const mhead=(icon,t,sub)=>{const th=MTH[S.view.slice(2)]||[];const mi=MIS.findIndex(m=>'m-'+m[0]===S.view);return `<div class="mhead">${back}<div class="bob">${ic(icon)}</div><div><h2>${t}</h2><p class="muted" style="margin:6px 0 0">${sub}</p>${th.length?`<div style="margin-top:8px">${th.map(i=>`<span class="tag g">智理財：${TH[i]}</span> `).join('')}</div>`:''}</div></div>${mi>0&&S.setup.group?roleRow(mi):''}`};
+function bars(){
+ return `<div class="bars">${['dinner','gift'].map(t=>{const b=budget(t),s=spent(t),pc=b?Math.min(100,s/b*100):0;
+ return `<div class="bud">${ic(t==='dinner'?'bowl':'gift')}<div style="flex:1"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b class="hand" style="font-size:20px">${t==='dinner'?'晚餐':'手信'}錢包</b><span>剩 <b style="color:${s>b?'var(--bad)':'var(--ok)'}">${money(b-s)}</b> / ${money(b)}</span></div><div class="bar"><i class="${s>b?'over':''}" style="width:${pc}%"></i></div></div></div>`}).join('')}</div>`;
+}
+function confetti(){
+ const c=$('confetti');const cols=['#ff7f61','#ffd54f','#4fd1b0','#ff9fc0','#5ab8ff','#b39dff'];
+ c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};--dx:${(Math.random()-.5)*200}px;animation-delay:${Math.random()*.3}s"></i>`).join('');
+ setTimeout(()=>{c.innerHTML=''},2200);
+}
+const V={
+home(){
+ const n=MIS.filter(m=>m[4]()).length;
+ const msg=n===0?'一起出發！跟着地圖逐關完成任務，賺取積分和徽章！':n===MIS.length?'全部完成！你們是精明小達人！':`做得好！已完成 ${n} 關，還有 ${MIS.length-n} 關。分數靠「精明」，不是靠「用得多」！`;
+ return `<div class="home"><div class="card mapbox">${mapSVG()}</div><div class="side">
+ ${say(msg)}<div id="lockMsg"></div>
+ ${(()=>{const ci=MIS.findIndex((m,i)=>unlocked(i)&&!m[4]());return ci>0&&S.setup.group?roleRow(ci).replace('本關崗位','第 '+(ci+1)+' 關崗位'):''})()}
+ <div class="card"><b class="hand" style="font-size:20px">闖關進度 ${n} / ${MIS.length}</b><div class="prog" style="margin-top:8px">${MIS.map(m=>`<i class="${m[4]()?'d':''}"></i>`).join('')}</div></div>
+ <div class="card">${bars()}</div></div></div>`;
+},
+'m-setup'(){
+ const cls=[4,5,6].flatMap(g=>'ABCDE'.split('').map(c=>g+c));
+ return `<div class="card mcard">${mhead('star','小組登記','為小組改一個有型的名字吧！')}
+ <label>小組名稱<input id="sGroup" value="${esc(S.setup.group)}" placeholder="例如：海豚隊"></label>
+ <div class="row"><label>班別<select id="sCls">${cls.map(c=>`<option ${c===S.setup.cls?'selected':''}>${c}</option>`).join('')}</select></label>
+ <label>組員人數<input id="sMem" type="number" min="1" max="10" inputmode="numeric" value="${esc(S.setup.members)}"></label></div>
+ <label>組員名稱（選填，用逗號分隔，用來分配每關崗位）<input id="sNames" value="${esc(S.setup.names||'')}" placeholder="例如：子朗，浩然，俊希，卓言，柏熙，梓樂"></label>
+ <p class="note" style="margin:0">每一關會輪流分配讀題員、計算員、記錄員和檢查員，讓每位組員都有機會參與。</p>
+ <p class="muted" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}、手信 ${money(budget('gift'))}。</p>
+ <button class="pri" id="sSave">出發！</button></div>
+ <details class="card" style="margin-top:20px"><summary><b>老師設定</b></summary>
+ <div class="row" style="margin-top:12px"><label>密碼<input id="tPin" type="password" inputmode="numeric"></label><label>每人晚餐預算<input id="tD" type="number" value="${S.cfg.dinner}"></label><label>每人手信預算<input id="tG" type="number" value="${S.cfg.gift}"></label></div>
+ <label class="chk" style="margin-top:12px"><input type="checkbox" id="tFree" ${S.cfg.free?'checked':''}><span>解鎖全部關卡（任務次序可自由調動）</span></label>
+ <div class="row" style="margin-top:12px"><button class="sec" id="tSave">更新設定</button><button class="ghost" id="tReset">清除全部記錄</button></div>
+ <label style="display:block;margin-top:14px">Google 表單預先填入連結（如未內置）<input id="tForm" value="${esc(S.cfg.form||'')}" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry...=CLASS"></label>
+ <h3 style="margin:18px 0 6px">備份及還原</h3><p class="note" style="margin:0 0 8px">記錄會自動儲存在這部 iPad。如需轉用另一部 iPad，先在舊機按「複製備份碼」，再在新機貼上並按「還原」（需要老師密碼）。</p>
+ <textarea id="bkTxt" rows="3" placeholder="在此貼上備份碼"></textarea>
+ <div class="row" style="margin-top:10px"><button class="ghost" id="bkCopy">複製備份碼</button><button class="ghost" id="bkLoad">還原</button></div><div id="tMsg"></div></details>`;
+},
+'m-plan'(){
+ const tot=budget('dinner')+budget('gift'),v=S.plan??Math.round(tot*.1);
+ return `<div class="card mcard">${mhead('piggy','預算計劃','出發前先想好：全組想儲蓄多少？「先儲蓄、後消費」！')}
+ <div class="bars"><div class="card" style="text-align:center;box-shadow:none;background:#f3fbff"><p class="note" style="margin:0">全組總預算</p><div class="big">${money(tot)}</div><p class="note" style="margin:0">晚餐 ${money(budget('dinner'))} ＋ 手信 ${money(budget('gift'))}</p></div>
+ <div class="card" style="text-align:center;box-shadow:none;background:#fff1f6"><p class="note" style="margin:0">儲蓄目標</p><div class="big" id="plV" style="color:var(--coral)">${money(v)}</div><p class="note" style="margin:0" id="plP">${tot?Math.round(v/tot*100):0}%</p></div></div>
+ <div class="seg">${[0,5,10,15,20].map(x=>`<button data-pl="${x}" aria-pressed="${tot&&Math.round(v/tot*100)===x}">${x}%</button>`).join('')}</div>
+ <label>或自行輸入儲蓄金額 $<input id="plIn" type="number" inputmode="numeric" value="${v}"></label>
+ <button class="pri" id="plSave">定好目標！</button>
+ ${S.plan!=null?say(`目標：最少留下 ${money(S.plan)} 不用。即是最多可用 ${money(tot-S.plan)}。`):''}</div>`;
+},
+'m-dinner'(){
+ const sc=m=>m.p>0?((+m.full+ +m.health)/m.p*100).toFixed(1):'–';
+ const best=S.menu.length?S.menu.reduce((b,m,i)=>+sc(m)>+sc(S.menu[b])?i:b,0):-1;
+ return `<div class="card mcard">${mhead('bowl','晚餐價格偵探','看餐牌，選3個想吃的食物記下來。飽肚和健康程度各給 1–3 粒星。')}
+ <div class="row"><label>食物名稱<input id="dN" placeholder="例如：燒味飯"></label><label>價錢 $<input id="dP" type="number" inputmode="decimal"></label>
+ <label>飽肚 ★<select id="dF"><option>1</option><option selected>2</option><option>3</option></select></label>
+ <label>健康 ★<select id="dH"><option>1</option><option selected>2</option><option>3</option></select></label></div>
+ <button class="sec" id="dAdd">加入比較</button>
+ <div class="dish">${S.menu.map((m,i)=>`<div class="card pop ${S.pick===i?'on':''}">${ic('bowl')}<h3 style="margin:4px 0">${esc(m.n)}</h3><div class="big" style="font-size:34px">${money(m.p)}</div><p style="margin:6px 0">飽肚 ${'★'.repeat(m.full)} · 健康 ${'★'.repeat(m.health)}</p><span class="tag ${i===best?'y':''}">性價比 ${sc(m)}${i===best&&S.menu.length>1?' 最划算！':''}</span><div class="row" style="margin-top:12px;justify-content:center"><button class="${S.pick===i?'pri':'ghost'}" data-pick="${i}">${S.pick===i?'就吃這個 ✓':'選這個'}</button><button class="ghost" data-delm="${i}" aria-label="刪除" style="flex:0 0 52px;padding:0">✕</button></div></div>`).join('')}</div>
+ ${S.pick!=null&&S.menu[S.pick]?say(`決定吃「${esc(S.menu[S.pick].n)}」！付款後記得到「記錄消費」記錄。`):''}
+ <p class="note" style="margin:0">性價比 =（飽肚＋健康）÷ 價錢 × 100，數字愈大愈划算。</p></div>`;
+},
+'m-change'(){
+ const c=S.change||{};
+ return `<div class="card mcard">${mhead('coin','埋單計找贖','付款前，先自己心算應找回多少錢。')}
+ <div class="row"><label>總價 $<input id="cC" type="number" inputmode="decimal" value="${c.cost??''}"></label><label>已付 $<input id="cP" type="number" inputmode="decimal" value="${c.paid??''}"></label><label>我計算應找回 $<input id="cA" type="number" inputmode="decimal" value="${c.ans??''}"></label></div>
+ <button class="pri" id="cChk">核對答案</button><div id="cFb">${c.ok?say('計算正確！你們是找贖神算！'):''}</div>
+ <h3 style="margin-top:8px">收據三檢查</h3>
+ ${['已索取收據（或八達通收據）','收據上的價錢與餐牌／標價相同','當面點算找贖，才離開收銀處'].map((t,i)=>`<label class="chk"><span style="width:56px;flex:none">${ic(['receipt','tag2','coin'][i]==='tag2'?'shop':['receipt','tag2','coin'][i])}</span><span style="flex:1">${t}</span><input type="checkbox" data-rc="${i}" ${S.rc[i]?'checked':''}></label>`).join('')}</div>`;
+},
+'m-three'(){
+ const q=[['think','這件物品是「需要」還是「想要」？我們能說出原因。'],['clock','買了之後會用很久嗎？送給別人，對方用得着嗎？'],['shop','有沒有更划算、更實用的選擇？比較過不同手信嗎？']];
+ return `<div class="card mcard">${mhead('penguin','購物前三問','進入手信店前，全組一起大聲讀出，逐項剔選。')}
+ ${q.map((t,i)=>`<label class="chk"><span style="width:56px;flex:none">${ic(t[0])}</span><span style="flex:1">${t[1]}</span><input type="checkbox" data-chk="${i}" ${S.checks[i]?'checked':''}></label>`).join('')}
+ <div style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center"><div class="bob">${ic('clock')}</div><div><div class="timer" id="tm">30</div><button class="sec" id="tmGo" style="width:100%">冷靜 30 秒</button></div></div></div>`;
+},
+'m-compare'(){
+ const sc=g=>g.p>0?((+g.use+ +g.love+ +g.last)/g.p*100).toFixed(1):'–';
+ const best=S.gcmp.length?S.gcmp.reduce((b,g,i)=>+sc(g)>+sc(S.gcmp[b])?i:b,0):-1;
+ return `<div class="card mcard">${mhead('gift','手信比一比','園內手信多數已定價，所以我們比較的是「價值」：同樣的錢，哪一件最實用、最有心意、最耐用？')}
+ <div class="row"><label>手信名稱<input id="gN" placeholder="例如：熊貓鎖匙扣"></label><label>價錢 $<input id="gP" type="number" inputmode="decimal"></label></div>
+ <div class="row"><label>實用 ★<select id="gU"><option>1</option><option selected>2</option><option>3</option></select></label><label>心意 ★<select id="gL"><option>1</option><option selected>2</option><option>3</option></select></label><label>耐用 ★<select id="gD"><option>1</option><option selected>2</option><option>3</option></select></label></div>
+ <button class="sec" id="gAdd">加入比較</button>
+ <div class="dish">${S.gcmp.map((g,i)=>`<div class="card pop ${S.gpick===i?'on':''}">${ic('gift')}<h3 style="margin:4px 0">${esc(g.n)}</h3><div class="big" style="font-size:32px">${money(g.p)}</div><p style="margin:6px 0;font-size:15px">實用 ${'★'.repeat(g.use)} · 心意 ${'★'.repeat(g.love)} · 耐用 ${'★'.repeat(g.last)}</p><span class="tag ${i===best?'y':''}">價值分 ${sc(g)}${i===best&&S.gcmp.length>1?' 最值得！':''}</span><div class="row" style="margin-top:10px;justify-content:center"><button class="${S.gpick===i?'pri':'ghost'}" data-gpick="${i}">${S.gpick===i?'決定買 ✓':'選這件'}</button><button class="ghost" data-gdel="${i}" aria-label="刪除" style="flex:0 0 52px;padding:0">✕</button></div></div>`).join('')}</div>
+ ${S.gpick!=null&&S.gcmp[S.gpick]?say(`決定買「${esc(S.gcmp[S.gpick].n)}」！付款後記得到「記錄消費」記錄。`):''}
+ <p class="note" style="margin:0">價值分 =（實用＋心意＋耐用）÷ 價錢 × 100。盲盒不能揀款式，可能抽到重複或不喜歡的款式，選擇前要想清楚。</p></div>`;
+},
+'m-buy'(){
+ return `<div class="card mcard">${mhead('bag','記錄消費','每買一件就記錄下來，留意錢包餘額！')}${bars()}
+ <div class="seg"><button data-bt="dinner" aria-pressed="${bt==='dinner'}">${ic('bowl')}晚餐</button><button data-bt="gift" aria-pressed="${bt==='gift'}">${ic('gift')}手信</button></div>
+ <div class="row"><label>買了甚麼<input id="bI"></label><label>價錢 $<input id="bP" type="number" inputmode="decimal"></label></div>
+ <div class="row"><label>需要／想要<select id="bN"><option>需要</option><option>想要</option></select></label><label>買給誰<select id="bW"><option>自己</option><option>家人</option><option>朋友</option><option>老師／同學</option></select></label></div>
+ <button class="pri" id="bAdd">記錄</button><div id="bFb"></div></div>`;
+},
+'m-quiz'(){return V.quiz()},
+'m-reflect'(){
+ const r=S.reflect||{};
+ return `<div class="card mcard">${mhead('sun','回程反思','今天運用金錢的表現如何？請誠實作答！')}
+ <label>今天運用金錢的滿意程度<select id="rS">${[5,4,3,2,1].map(n=>`<option value="${n}" ${r.sat==n?'selected':''}>${'★'.repeat(n)}</option>`).join('')}</select></label>
+ <label>有沒有買了會後悔的東西？<select id="rR">${['沒有','有一點','有'].map(n=>`<option ${r.reg===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>剩下的錢打算怎樣運用？<select id="rU">${['儲蓄起來','捐給保育基金／慈善機構','下次購買需要的物品','未想好'].map(n=>`<option ${r.use===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>用一句話寫出：下次去旅行，我們會怎樣運用金錢？<textarea id="rT" rows="3">${esc(r.text||'')}</textarea></label>
+ <button class="pri" id="rSave">提交反思</button></div>`;
+},
+wallet(){
+ const L=S.txns.slice().reverse();
+ const need=S.txns.filter(x=>x.need==='需要').reduce((a,b)=>a+b.price,0),want=S.txns.filter(x=>x.need==='想要').reduce((a,b)=>a+b.price,0),t=need+want||1;
+ return `${say('這裏可以看到你們用了多少錢、還剩多少錢。')}<div class="card stack2" style="margin-bottom:20px">${bars()}
+ <div><b class="hand" style="font-size:20px">需要 vs 想要</b><div class="bar" style="display:flex"><i style="width:${need/t*100}%;background:var(--sea)"></i><i style="width:${want/t*100}%;background:var(--pink)"></i></div><p class="note">需要 ${money(need)} · 想要 ${money(want)}</p></div>
+ <button class="pri" data-go="m-buy">＋ 記錄新消費</button></div>
+ <div class="card">${L.map(x=>`<div class="item"><span style="display:flex;gap:12px;align-items:center"><span style="width:52px">${ic(x.type==='dinner'?'bowl':'gift')}</span><span><b>${esc(x.item)}</b> <span class="tag ${x.need==='需要'?'g':'p'}">${esc(x.need)}</span><br><span class="note">買給${esc(x.who)} · ${esc(x.t)}</span></span></span><span><b class="hand" style="font-size:22px">${money(x.price)}</b> <button class="ghost" data-delt="${x.id}" aria-label="刪除" style="padding:0 16px">✕</button></span></div>`).join('')||'<p class="muted">未有消費記錄</p>'}</div>`;
+},
+quiz(){
+ const qs=myQs();if(S.qi>=qs.length)S.qi=qs.length;
+ const ok=Object.values(S.quiz).filter(Boolean).length;
+ const dots=`<div class="shells">${qs.map((q,k)=>`<span class="${k===S.qi?'c':(q.i in S.quiz?(S.quiz[q.i]?'r':'w'):'')}">${k+1}</span>`).join('')}</div>`;
+ if(S.qi===qs.length){
+  const pct=ok/qs.length,stars=pct>=.9?3:pct>=.6?2:1;
+  return `<div class="card qz" style="text-align:center"><div style="max-width:220px;margin:0 auto" class="bob">${ic('octo')}</div><h2 style="font-size:40px;margin:0;color:var(--deep)">挑戰完成！</h2><div style="font-size:60px;color:var(--sun)">${'★'.repeat(stars)}<span style="color:#ddd">${'★'.repeat(3-stars)}</span></div><p class="big">${ok} / ${qs.length}</p>${dots}<button class="sec" id="qRe">由第一題再看一次</button></div>`;
+ }
+ const q=qs[S.qi],done=q.i in S.quiz,pk=S.qpick[q.i],cols=['#ff7f61','#4fd1b0','#5ab8ff'];
+ return `<div class="qz"><div class="qtop"><b class="hand" style="font-size:24px;color:var(--deep)">理財挑戰 P${grade()}</b>${dots}<span class="chip sh">答對 ${ok}</span></div>
+ <div class="card qcard pop" key="${q.i}"><div class="qart">${QART[q.i]()}</div><div><span class="tag y">第 ${S.qi+1} 題</span> <span class="tag g">${TH[q.t]}</span><div class="qq">${q.q}</div>
+ <div class="opts">${q.o.map((o,j)=>`<button data-qs="${j}" ${done?'disabled':''} class="${done?(j===q.a?'r':(pk===j?'w':'')):(qsel===j?'sel':'')}"><b style="background:${cols[j]}">${'ABC'[j]}</b>${o}</button>`).join('')}</div>
+ ${done?'':`<button class="pri" id="qSub" data-q="${q.i}" ${qsel==null?'disabled':''} style="margin-top:14px;width:100%">提交答案</button>`}</div></div>
+ ${done?`<div class="card react pop">${MAS('bob')}<div style="flex:1"><b class="hand" style="font-size:24px;color:${S.quiz[q.i]?'var(--ok)':'var(--bad)'}">${S.quiz[q.i]?'答對了！做得好！':'差一點，不要緊！'}</b><p style="margin:4px 0 0">${q.e}</p></div><button class="pri" id="qNext">${S.qi+1<qs.length?'下一題 →':'看結果'}</button></div>`:''}
+ <div class="row"><button class="ghost" id="qPrev" ${S.qi?'':'disabled'} style="flex:0 1 auto">← 上一題</button><span></span><button class="ghost" id="qSkip" style="flex:0 1 auto">${S.qi+1<qs.length?'略過 →':'看結果'}</button></div></div>`;
+},
+result(){
+ const b=badges(),tot=budget('dinner')+budget('gift'),used=spent('dinner')+spent('gift'),left=tot-used,got=b.filter(Boolean).length,vs=virtues();
+ const stat=(l,v,c)=>`<div class="rs"><span>${l}</span><b style="color:${c}">${v}</b></div>`;
+ return `<div class="rgrid">
+ <div class="card rhero"><img src="huazai-half.png" alt="華仔" class="rmas bob">
+  <div class="rmain"><p class="muted" style="margin:0">${esc(S.setup.cls)} · ${esc(S.setup.group||'未登記小組')} 的成果</p><div class="rbig">${points()}<small> 積分</small></div><div class="prog">${MIS.map(m=>`<i class="${m[4]()?'d':''}"></i>`).join('')}</div><p class="note" style="margin:6px 0 0">完成 ${MIS.filter(m=>m[4]()).length} / ${MIS.length} 關 · 積分靠精明的決定賺取，不是金錢</p></div>
+  <div class="rstats">${stat('已用',money(used),'var(--ink)')}${stat('剩餘',money(left),left<0?'var(--bad)':'var(--ok)')}${stat('儲蓄目標',S.plan!=null?money(S.plan):'未定','var(--coral)')}</div></div>
+ <div class="card"><h3 class="rh">徽章 <span class="tag y">${got} / ${BADGES.length}</span></h3><div class="rbad">${BADGES.map((x,i)=>`<div class="rb ${b[i]?'on':''}"><span>${ic(x[0])}</span><b>${x[1]}</b></div>`).join('')}</div></div>
+ <div class="card"><h3 class="rh">學校獎勵計劃 <span class="note">建議分數，由老師決定</span></h3><div class="rvir">${vs.map(x=>`<div class="rv ${x.v?'on':''}"><span>${ic(x.i)}</span><b>${x.n}</b><em>+${x.v}</em></div>`).join('')}</div></div>
+ <div class="card rcopy">${uploadUrl()?`<a class="btn pri" id="up" href="${esc(uploadUrl())}" target="_blank" rel="noopener">${S.uploaded?'再上傳一次':'上傳成果給老師'}</a><span class="note" id="upMsg">${S.uploaded?'✓ 已於 '+esc(S.uploaded)+' 開啟上傳表格。':'按下後會開啟表格，資料已自動填好，請按「提交」。'}</span>`:''}<button class="${uploadUrl()?'ghost':'pri'}" id="cp">複製成果</button><span id="cpMsg" class="note">${uploadUrl()?'':'回程時按一下，再貼到老師指定的表格。'}</span><details><summary class="note">查看文字</summary><pre>${esc(summary())}</pre></details></div>
+ </div>`;
+},
+info(){
+ const PL=(a,mx)=>`<div class="card" style="display:grid;gap:12px">${a.map(([n,pr,s,i])=>`<div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center"><span>${ic(i)}</span><div><b>${esc(n)}</b> <span class="note">${esc(s)}</span><div class="bar" style="height:16px;margin-top:4px"><i style="width:${Math.min(100,pr/mx*100)}%;background:${pr>mx?'var(--bad)':'var(--sun)'}"></i></div></div><b class="hand" style="font-size:24px;color:var(--coral)">${money(pr)}</b></div>`).join('')}</div>`;
+ const L=(a)=>a.map(r=>`<div class="card">${ic(r[3])}<div><h3 style="margin:0 0 2px">${esc(r[0])}</h3><span class="tag">${esc(r[1])}</span><p style="margin:6px 0 0;font-size:16px">${esc(r[2])}</p></div></div>`).join('');
+ const T=[['d','用餐位置','seal'],['r','晚餐餐廳','bowl'],['s','手信商店','gift'],['pf','食物價錢','cup'],['pg','紀念品價錢','panda']],it=window.__it||'d';
+ const body={d:`${say('晚餐時間 17:30 至 18:30。四至六年級自行購買晚餐，再到以下位置用餐。所有位置都不設留位，坐滿了就要轉往附近另一個位置。')}<div class="bars">${DINE.map(([z,l])=>`<div class="card"><h3 style="margin:0 0 10px;color:var(--deep)">${z} <span class="tag">共 ${l.reduce((a,b)=>a+b[1],0)} 個座位</span></h3>${l.map(([n,c])=>`<div class="item"><span>${esc(n)}</span><span class="tag y">${c} 位</span></div>`).join('')}</div>`).join('')}</div><p class="note">資料來源：海洋公園提供的用餐位置參考圖（2027年1月15日），如有更改以當日安排為準。</p>`,
+ r:`<div class="ilist">${L(RESTS)}</div><p class="note">大部分餐廳接受現金、八達通和電子支付。</p>`,
+ s:`<div class="ilist">${L(SHOPS)}</div><p class="note">園內膠袋另外收費，記得自備環保袋。</p>`,
+ pf:`${PL(PF.map(x=>[x[0],x[1],x[2]+' · '+x[3],x[4]]),200)}<p class="note">價錢來自2025至2026年傳媒報道及網上食評，部分是期間限定貨品，當日以園內標價為準。</p>`,
+ pg:`${PL(PG.map(x=>[x[0],x[1],x[2],x[3]]),400)}${say('想一想：$1,888 的公仔，等於多少個 $58 的杯子蛋糕？貴的東西一定最值得買嗎？')}<p class="note">價錢來自2025至2026年傳媒報道，部分是期間限定貨品，當日以園內標價為準。</p>`}[it];
+ return `<div class="itabs">${T.map(([k,l,i])=>`<button data-it="${k}" aria-pressed="${it===k}" style="display:flex;gap:8px;align-items:center"><span style="width:30px;display:inline-block">${ic(i)}</span>${l}</button>`).join('')}</div>${body}`;
+}
+};
+function summary(){
+ const b=badges(),r=S.reflect;
+ return [`小組：${S.setup.cls} ${S.setup.group||'（未填）'}（${S.setup.members}人）`,`積分：${points()}`,
+ `晚餐：用 ${money(spent('dinner'))} / ${money(budget('dinner'))}${S.pick!=null&&S.menu[S.pick]?'，選了 '+S.menu[S.pick].n:''}`,
+ `手信：用 ${money(spent('gift'))} / ${money(budget('gift'))}，共 ${S.txns.filter(x=>x.type==='gift').length} 件`,
+ `儲蓄目標：${S.plan!=null?money(S.plan):'未定'}；實際剩餘：${money(budget('dinner')+budget('gift')-spent('dinner')-spent('gift'))}`,
+ `手信比較：${S.gcmp.length} 件${S.gpick!=null&&S.gcmp[S.gpick]?'，選了 '+S.gcmp[S.gpick].n:''}；找贖：${S.change&&S.change.ok?'正確':'未完成'}；收據檢查：${S.rc.filter(Boolean).length}/3`,
+ `問答：答對 ${Object.values(S.quiz).filter(Boolean).length}/${Object.keys(S.quiz).length}`,
+ `徽章：${BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無'}`,
+ `獎勵計劃建議：${virtues().map(x=>x.n+' +'+x.v).join('；')}`,
+ r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；剩錢：${r.use}；「${r.text}」`:'反思：未完成'].join('\n');
+}
+function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';v.innerHTML=(V[S.view]||V.home)();$('main').scrollTop=0}
+let bt='dinner',timer=null,qsel=null;
+const HERO=`<svg viewBox="0 0 520 330" role="img" aria-label="海洋公園插圖：華仔、纜車、摩天輪、熊貓、海豚、海豹、企鵝同小熊貓">
+ <circle cx="470" cy="44" r="26" fill="url(#gY)"/><ellipse cx="110" cy="46" rx="44" ry="15" fill="#fff"/><ellipse cx="140" cy="36" rx="30" ry="15" fill="#fff"/>
+ <path d="M0 140 Q120 70 260 120 T520 96 V330 H0Z" fill="#9be07a"/><path d="M0 170 Q140 124 300 160 T520 148 V330 H0Z" fill="#6cc86a"/>
+ ${put('wheel',370,48,1.2)}<line x1="0" y1="40" x2="520" y2="0" stroke="#5b7890" stroke-width="2"/>${put('cable',150,10,.7)}${put('cable',330,-6,.55)}
+ <path d="M0 205 Q65 188 130 205 T260 205 T390 205 T520 205 V330 H0Z" fill="#5ab8ff"/><path d="M0 230 Q65 214 130 230 T260 230 T390 230 T520 230 V330 H0Z" fill="#2a9df4"/>
+ <path d="M0 268 Q130 252 260 262 T520 258 V330 H0Z" fill="#ffe2a8"/>
+ ${put('shark',10,150,.85)}${put('dolphin',330,170,.85)}${put('jelly',450,190,.5)}
+ ${put('redpanda',6,232,.9)}${put('panda',90,226,.95)}${put('seal',330,236,.95)}${put('penguin',420,232,.88)}${put('shell',300,300,.3)}${put('star',462,300,.3)}
+ <image href="huazai.png" x="196" y="96" width="98" height="236"/>
+</svg>`;
+$('bubbles').innerHTML=Array.from({length:14},(_,i)=>{const s=8+Math.random()*26;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s"></i>`}).join('');
+document.addEventListener('click',e=>{
+ const up=e.target.closest('#up');if(up){S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();setTimeout(render,300);return}
+ const t=e.target.closest('button,[data-go],[data-lock]');if(!t)return;
+ const d=t.dataset;
+ if(d.go){go(d.go);return}
+ if(d.it){window.__it=d.it;render();return}
+ if(d.lock!=null){const i=+d.lock;$('lockMsg').innerHTML=say(`第 ${i+1} 關未解鎖！請先完成第 ${i} 關「${MIS[i-1][2]}」。`,'pop');$('lockMsg').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(d.gpick!=null){S.gpick=+d.gpick;save();render();confetti();return}
+ if(d.gdel!=null){S.gcmp.splice(+d.gdel,1);if(S.gpick!=null&&S.gpick>=S.gcmp.length)S.gpick=null;save();render();return}
+ if(d.pick!=null){S.pick=+d.pick;save();render();confetti();return}
+ if(d.delm!=null){S.menu.splice(+d.delm,1);if(S.pick!=null&&S.pick>=S.menu.length)S.pick=null;save();render();return}
+ if(d.delt){S.txns=S.txns.filter(x=>x.id!=d.delt);save();render();return}
+ if(d.bt){bt=d.bt;document.querySelectorAll('[data-bt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bt===bt));return}
+ if(d.qs!=null){qsel=+d.qs;render();return}
+ if(d.q!=null){const i=+d.q;if(i in S.quiz||qsel==null)return;d.a=qsel;qsel=null;S.quiz[i]=+d.a===QS[i].a;S.qpick[i]=+d.a;save();render();if(S.quiz[i])confetti();return}
+ const id=t.id;
+ if(d.pl!=null){const tot=budget('dinner')+budget('gift');$('plIn').value=Math.round(tot*d.pl/100);$('plV').textContent=money(+$('plIn').value);$('plP').textContent=d.pl+'%';document.querySelectorAll('[data-pl]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+ if(id==='plSave'){const v=Math.max(0,+$('plIn').value||0);S.plan=v;save();render();confetti();return}
+ if(id==='qNext'||id==='qSkip'){qsel=null;S.qi++;save();render();return}
+ if(id==='qPrev'){qsel=null;S.qi=Math.max(0,S.qi-1);save();render();return}
+ if(id==='qRe'){S.qi=0;save();render();return}
+ if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.names=$('sNames').value.trim();save();go('home');confetti()}
+ if(id==='tSave'||id==='tReset'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">密碼不正確</div>';return}
+  if(id==='tSave'){S.cfg.dinner=+$('tD').value||0;S.cfg.gift=+$('tG').value||0;S.cfg.free=$('tFree').checked;S.cfg.form=$('tForm').value.trim();save();render()}
+  else if(t.dataset.sure){S=structuredClone(DEF);save();render()}else{t.dataset.sure=1;t.textContent='再按一次確認清除'}}
+ if(id==='bkCopy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bkTxt').value=code;navigator.clipboard.writeText(code).then(()=>{$('tMsg').innerHTML='<div class="fb ok">已複製備份碼</div>'},()=>{$('tMsg').innerHTML='<div class="fb ok">備份碼已顯示在上方，請長按複製</div>'});return}
+ if(id==='bkLoad'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">請先輸入老師密碼</div>';return}try{const o=JSON.parse(decodeURIComponent(escape(atob($('bkTxt').value.trim()))));S=Object.assign(structuredClone(DEF),o);S.view='home';save();render();confetti()}catch(e){$('tMsg').innerHTML='<div class="fb no">備份碼不正確</div>'}return}
+ if(id==='dAdd'){const n=$('dN').value.trim(),p=+$('dP').value;if(!n||!(p>0))return;S.menu.push({n,p,full:+$('dF').value,health:+$('dH').value});save();render()}
+ if(id==='cChk'){const c=+$('cC').value,p=+$('cP').value,a=+$('cA').value;if(!(c>0&&p>0))return;
+  if(p<c){$('cFb').innerHTML=`<div class="fb no">付的錢不夠！還差 ${money(c-p)}。</div>`;return}
+  const ok=Math.abs(p-c-a)<0.01;S.change={cost:c,paid:p,ans:a,ok:ok||!!(S.change&&S.change.ok)};save();header();
+  $('cFb').innerHTML=ok?say('計算正確！你們是找贖神算！'):'<div class="fb no">再計算一次：已付的錢 − 總價 = ?</div>';if(ok)confetti()}
+ if(id==='tmGo'){clearInterval(timer);let n=30;$('tm').textContent=n;timer=setInterval(()=>{n--;const el=$('tm');if(!el){clearInterval(timer);return}el.textContent=n>0?n:'想清楚了嗎？';if(n<=0)clearInterval(timer)},1000)}
+ if(id==='gAdd'){const n=$('gN').value.trim(),pr=+$('gP').value;if(!n||!(pr>0))return;S.gcmp.push({n,p:pr,use:+$('gU').value,love:+$('gL').value,last:+$('gD').value});save();render();return}
+ if(id==='bAdd'){const item=$('bI').value.trim(),price=+$('bP').value;if(!item||!(price>0))return;
+  const before=budget(bt)-spent(bt);
+  S.txns.push({id:Date.now(),type:bt,item,price,need:$('bN').value,who:$('bW').value,t:new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'})});save();render();
+  $('bFb').innerHTML=price>before?`<div class="fb no">超支 ${money(price-before)}！想想下次怎樣調整。</div>`:say(`已記錄！還剩 ${money(before-price)}。`)}
+ if(id==='rSave'){S.reflect={sat:$('rS').value,reg:$('rR').value,use:$('rU').value,text:$('rT').value.trim()};save();go('result');confetti()}
+ if(id==='cp'){navigator.clipboard.writeText(summary()).then(()=>{$('cpMsg').textContent='已複製 ✓'},()=>{$('cpMsg').textContent='未能複製，請截圖'})}
+});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.lv');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('change',e=>{const r=e.target.dataset.rc;if(r!=null){S.rc[+r]=e.target.checked;save();header();if(S.rc.every(Boolean))confetti();return}const c=e.target.dataset.chk;if(c!=null){S.checks[+c]=e.target.checked;save();header();if(S.checks.every(Boolean))confetti()}});
+render();
+}
+</script>
+</body>
+</html>
