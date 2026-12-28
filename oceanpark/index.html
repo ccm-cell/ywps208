@@ -153,6 +153,7 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .multi{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}.mopt{display:flex;align-items:center;gap:10px;background:#f3fbff;border:2px solid #d6ecf7;border-radius:16px;padding:10px 14px;font-weight:700;cursor:pointer}.mopt input{width:24px;height:24px;flex:none}.mopt:has(input:checked){background:#fff1bf;border-color:var(--sun)}
 .recbox{background:#fff7df;border:3px solid var(--sun);border-radius:24px;padding:14px 18px;display:grid;gap:10px;margin-top:12px}
 .phs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}.phs figure{margin:0;border-radius:16px;overflow:hidden;background:#f3fbff}.phs img{display:block;width:100%;height:120px;object-fit:cover}.phs.c3{grid-template-columns:repeat(3,1fr)}.phs.c3 img{height:96px}.phs.c3 figure::before{content:'圖：海洋公園';font-size:10px;padding:1px 6px}
+.kph{position:relative;border-radius:16px;overflow:hidden}.kph img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.kph::before{content:'圖片來源：海洋公園';position:absolute;right:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
 .phx{grid-column:1/-1;height:148px;border-radius:16px;background:repeating-linear-gradient(45deg,#f3fbff 0 14px,#eaf6fd 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.phx span{width:64px;height:64px;opacity:.85}.phx em{font-style:normal;font-weight:700;color:var(--soft);font-size:14px}.phs figcaption{font-size:13px;font-weight:700;padding:5px 8px;color:var(--ink)}
 .oplink{display:block;text-align:center;margin-top:8px;font-weight:900;font-size:16px;line-height:1.4;color:var(--deep);text-decoration:none;padding:8px;border-radius:999px;background:#e3f4ff}.oplink.wide{display:inline-block;padding:10px 20px;margin:0 0 14px}
 .pt.ph{padding:0 0 10px;overflow:hidden;position:relative;text-decoration:none;color:inherit}.pt.ph .go{font-style:normal;font-size:13px;font-weight:900;color:var(--deep)}.catl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.catl a{background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:900;color:var(--deep);text-decoration:none;box-shadow:0 3px 0 #f0dca0}.phs figure{position:relative}.pt.ph::before,.phs figure::before{content:'圖片來源：海洋公園';position:absolute;right:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;z-index:1}.pt.ph img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}.pt.ph span{padding:0 8px}
@@ -309,12 +310,10 @@ const QART=[
 const KEY='opfin-v1';
 const RESTS=[
  ['熊貓薈 Club Panda','海濱樂園','亞洲菜、燒味、點心、熊貓造型包；先付款後取餐','panda'],
- ['海洋冰室 Café Ocean','高峰樂園 · 海洋天地','港式及東南亞菜，有海景','dolphin'],
  ['灣景餐廳 The Bayview','高峰樂園 · 海洋天地','沙律、意粉、咖喱、叻沙等；主菜 $168–$178，兒童餐 $208；全部清真認證','fish'],
  ['海龍王餐廳 Neptune\'s','海濱樂園 · 夢幻水都','全港最大水族館餐廳，中菜；晚市四人套餐 $2,580；另收一成服務費','octo'],
  ['爐炭燒 Ginger Grill','海濱樂園 · 夢幻水都','白炭明火燒烤泰國菜；每人最低消費 $150，另收一成服務費','bowl'],
  ['水都餅店 Aqua City Bakery','海濱樂園 · 夢幻水都','麵包、甜品、飲品，也有意粉等輕食','cup'],
- ['各區小食亭','各區','兩個園區都有多個小食亭，價錢不在此列出，請到場自行查看價目表','fries']
 ];
 const SHOPS=[
  ['海濱禮品店 Waterfront Gifts','海濱樂園 · 夢幻水都','各主題紀念品，適合買給家人和朋友','gift'],
@@ -339,7 +338,7 @@ function uploadUrl(){
  const V={CLASS:S.setup.cls,GROUP:S.setup.group||'（未填）',POINTS:String(MIS.filter(m=>m[4]()).length),
   SPEND:`晚餐 ${money(spent('dinner'))}／${money(budget('dinner'))}${+S.setup.own?`（自備晚餐 ${S.setup.own} 人）`:''}${S.setup.zone?`［${S.setup.zone}］`:''}；手信 ${money(spent('gift'))}／${money(budget('gift'))}；剩餘 ${money(tot-used)}；儲蓄目標 ${S.plan!=null?money(S.plan):'未定'}`,
   BADGES:BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無',REWARD:virtues().map(x=>x.n+' +'+x.v).join('；'),
-  REFLECT:S.reflect?`滿意 ${r.sat}/5；後悔：${r.reg}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；${r.text}`:'未完成',DETAIL:summary()};
+  REFLECT:S.reflect?`滿意 ${r.sat}/5；後悔：${r.reg}；合作：${r.team||'未答'}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；${r.text}`:'未完成',DETAIL:summary()};
  try{const u=new URL(base);for(const [k,v] of [...u.searchParams]){const t=v.trim().toUpperCase();if(V[t]!=null)u.searchParams.set(k,V[t])}u.searchParams.set('usp','pp_url');return u.toString()}catch(e){return ''}
 }
 const DINE=[['海濱樂園',[['威威列車小食亭前',50],['熊貓薈餐廳外',24],['幻彩旋轉馬旁邊',36],['香港老大街門口',54],['香港老大街內電車附近',85],['海洋列車對出小食亭',24],['海龍王餐廳往四川奇珍館方向轉右',30]]],
@@ -357,6 +356,14 @@ const PF=[
 ];
 const OPURL='https://www.oceanpark.com.hk/tc/a-day-at-the-park/dining-shopping/restaurants/';
 const RLINK={'熊貓薈':'club-panda','海龍王餐廳':'neptune-s-restaurant','爐炭燒':'ginger-grill','灣景餐廳':'the-bayview-restaurant'};
+const KIOSKS=[
+ ['爆谷車','夢幻水都 · 海濱樂園','供應焦糖或鹽味爆谷及雪糕，食物獲清真認證。','k-popcorn','清真'],
+ ['Chick n\' Chill','食尚水都 · 海濱樂園','以雞肉料理為主，例如炸雞、白汁雞皇飯。','k-chick',''],
+ ['Ciao Chow','食尚水都 · 海濱樂園','意式窯烤薄餅及其他意大利菜。','k-ciao',''],
+ ['O So Sweet','食尚水都 · 海濱樂園','咖啡、意式雪糕等甜點。','k-sweet',''],
+ ['亞陳麵檔','香港老大街 · 海濱樂園','港式車仔麵，可自選魚蛋、雞翼等配料，亦有牛腩撈麵。','k-noodle',''],
+ ['歡樂小食','香港老大街 · 海濱樂園','煎釀三寶、碗仔翅、腸粉等港式街頭小食，亦有素食。','k-snack','有素食']
+];
 const PHOTO={'水都餅店':[['acb-prawn','茄汁鮮蝦扁意粉'],['acb-meatball','肉丸肉醬扁意粉']],'熊貓薈':[['cp-mushroom','北菇扒時蔬配絲苗白飯'],['cp-curry','印度茅屋芝士青豆咖喱配飯'],['cp-kids','特色兒童餐']],'灣景餐廳':[['bayview-salmon','醬燒三文魚 $178'],['bayview-kids','兒童餐 $208']],'爐炭燒':[['gg-laksa','馬來海鮮喇沙 $168'],['gg-chicken','海南雞配怡保芽菜 $218']],'海龍王餐廳':[['nep-prawn','星洲蝦球伴窩巴 $358'],['nep-pork','鮮菠蘿咕嚕肉 $288']]};
 const PNOTE={
  '灣景餐廳':['全部菜式有清真認證，有素食選擇。'],
@@ -430,7 +437,7 @@ function badges(){
 }
 function virtues(){
  const b=badges(),r=S.reflect||{};
- return [['仁愛','heart',[[S.txns.some(x=>x.type==='gift'&&x.who&&x.who!=='自己'),'買了一份送給別人的手信'],[[].concat(r.use||[]).includes('捐給保育基金／慈善機構'),'反思時選擇把剩餘的錢捐出']]],
+ return [['仁愛','heart',[[r.team==='合作融洽，沒有爭吵','與組員合作融洽，沒有爭吵'],[[].concat(r.use||[]).includes('捐給保育基金／慈善機構'),'反思時選擇把剩餘的錢捐出']]],
  ['智慧','octo',[[b[0],'比較2個晚餐選擇或2件手信'],[b[1],'自己正確計算找贖'],[S.plan!=null,'訂立儲蓄目標']]],
  ['節制','piggy',[[S.checks.every(Boolean)&&!!S.calm,'完成「購物前三問」'],[b[2],'晚餐和手信都沒有超支'],[b[3],'剩餘金額達到儲蓄目標']]],
  ['公義','receipt',[[S.rc.every(Boolean),'完成「收據三檢查」'],[!!S.reflect,'誠實完成回程反思']]]].map(([n,i,c])=>({n,i,c,v:c.filter(x=>x[0]).length*10,m:c.length}));
@@ -614,6 +621,7 @@ home(){
  return `<div class="card mcard">${mhead('sun','回程反思','今天運用金錢的表現如何？請誠實作答！')}
  <label>今天運用金錢的滿意程度<select id="rS">${[5,4,3,2,1].map(n=>`<option value="${n}" ${r.sat==n?'selected':''}>${'★'.repeat(n)}</option>`).join('')}</select></label>
  <label>有沒有買了會後悔的東西？<select id="rR">${['沒有','有一點','有'].map(n=>`<option ${r.reg===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>今天組員之間合作得怎樣？<select id="rTm">${['合作融洽，沒有爭吵','大致合作，有少許意見不合','經常爭吵，需要改善'].map(n=>`<option ${r.team===n?'selected':''}>${n}</option>`).join('')}</select></label>
  <div><b>剩下的錢打算怎樣運用？<span class="note">（可選多項）</span></b><div class="multi">${['儲蓄起來','捐給保育基金／慈善機構','下次購買需要的物品','買禮物送給家人','與家人一起分享','未想好'].map(n=>`<label class="mopt"><input type="checkbox" name="rU" value="${n}" ${[].concat(r.use||[]).includes(n)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
  <label>用一句話寫出：下次去旅行，我們會怎樣運用金錢？<textarea id="rT" rows="3">${esc(r.text||'')}</textarea></label>
  <button class="pri" id="rSave">提交反思</button></div>`;
@@ -659,7 +667,7 @@ info(){
  const L=(a)=>a.map(r=>`<div class="card">${ic(r[3])}<div><h3 style="margin:0 0 2px">${esc(r[0])}</h3><span class="tag">${esc(r[1])}</span><p style="margin:6px 0 0;font-size:16px">${esc(r[2])}</p></div></div>`).join('');
  const T=[['r','晚餐餐廳及價錢','bowl'],['s','手信商店及價錢','gift']],it=({pf:'r',pg:'s',d:'r'}[window.__it]||window.__it)||'r';
  const body={d:`${RULE()}${say('晚餐時間 17:30 至 18:30。四至六年級在指定區域購買晚餐後，到本區域的用餐位置進食。自備晚餐的同學也可以在這些位置進食。位置不設留位。')}<div class="bars">${DINE.map(([z,l])=>`<div class="card ${zCls(z)}"><h3 style="margin:0 0 10px;color:var(--deep)">${zTag(z)} <span class="tag">共 ${l.reduce((a,b)=>a+b[1],0)} 個座位</span></h3>${l.map(([n,c])=>`<div class="item"><span>${esc(n)}</span><span class="tag y">${c} 位</span></div>`).join('')}</div>`).join('')}</div><p class="note">資料來源：海洋公園提供的用餐位置參考圖（2027年1月15日），如有更改以當日安排為準。</p>`,
- r:`${RULE()}${say('晚餐時間 17:30 至 18:30。四至六年級在指定區域購買晚餐後，到本區域的用餐位置進食。自備晚餐的同學也可以在這些位置進食。位置不設留位。')}${['海濱樂園','高峰樂園','各區'].map(z=>`<div class="zhead">${zTag(z)}</div><div class="rlist ${zCls(z)}">${RESTS.filter(r=>zoneOf(r[1])===z).map(r=>{const k=r[0].split(' ')[0],its=PF.filter(x=>x[2]===k);return `<div class="card rc"><div class="rch">${ic(r[3])}<div><h3>${esc(r[0])}</h3><span class="tag">${esc(r[1])}</span></div></div><p class="rd">${esc(r[2])}</p><div class="phs ${PHOTO[k]&&PHOTO[k].length===3?'c3':''}">${PHOTO[k]?PHOTO[k].map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join(''):`<div class="phx"><span>${ic(r[3])}</span><em>${RLINK[k]?'食物相片可到海洋公園官網查看':'到場看看有甚麼食物'}</em></div>`}</div>${PNOTE[k]?`<div class="chips">${PNOTE[k].map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="rfoot">${its.length?`<details class="menu"><summary>查看官方餐牌價錢（${its.length} 項）</summary><div class="mgrid">${its.map(x=>`<div><span>${esc(x[0])}</span><b>${money(x[1])}</b></div>`).join('')}</div><p class="note" style="margin:8px 0 0">餐牌價錢未計一成服務費。</p></details>`:`<div class="nomenu">${k.includes('小食亭')?'到場自己查看價目表，再記錄在「晚餐偵探」':'未有官方餐牌價錢，請到場查看'}</div>`}${RLINK[k]?`<a class="oplink" href="${OPURL+RLINK[k]}" target="_blank" rel="noopener">🔗 到海洋公園官網看詳情</a>`:''}</div></div>`}).join('')}</div>`).join('')}${say('餐牌價錢還未計服務費！$200 的食物加一後要付多少？6 人到最低消費 $150 的餐廳，最少要付多少？')}<p class="note">食物相片及價錢來源：香港海洋公園官方餐牌（圖片只供參考）。只列出部分菜式。大部分餐廳接受現金、八達通和電子支付。旅行當晚的餐牌及價錢以餐廳公布為準。</p>`,
+ r:`${RULE()}${say('晚餐時間 17:30 至 18:30。四至六年級在指定區域購買晚餐後，到本區域的用餐位置進食。自備晚餐的同學也可以在這些位置進食。位置不設留位。')}<div class="zhead"><h3>餐廳</h3><a class="oplink wide" style="margin:0" href="https://www.oceanpark.com.hk/tc/a-day-at-the-park/dining-shopping/restaurants" target="_blank" rel="noopener">🔗 到海洋公園官網看餐廳詳情</a></div>${['海濱樂園','高峰樂園'].map(z=>`<div class="zhead">${zTag(z)}</div><div class="rlist ${zCls(z)}">${RESTS.filter(r=>zoneOf(r[1])===z).map(r=>{const k=r[0].split(' ')[0],its=PF.filter(x=>x[2]===k);return `<div class="card rc"><div class="rch">${ic(r[3])}<div><h3>${esc(r[0])}</h3><span class="tag">${esc(r[1])}</span></div></div><p class="rd">${esc(r[2])}</p><div class="phs ${PHOTO[k]&&PHOTO[k].length===3?'c3':''}">${PHOTO[k]?PHOTO[k].map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join(''):`<div class="phx"><span>${ic(r[3])}</span><em>食物相片可到海洋公園官網查看</em></div>`}</div>${PNOTE[k]?`<div class="chips">${PNOTE[k].map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="rfoot">${its.length?`<details class="menu"><summary>查看官方餐牌價錢（${its.length} 項）</summary><div class="mgrid">${its.map(x=>`<div><span>${esc(x[0])}</span><b>${money(x[1])}</b></div>`).join('')}</div><p class="note" style="margin:8px 0 0">餐牌價錢未計一成服務費。</p></details>`:`<div class="nomenu">${k.includes('小食亭')?'到場自己查看價目表，再記錄在「晚餐偵探」':'未有官方餐牌價錢，請到場查看'}</div>`}</div></div>`}).join('')}</div>`).join('')}<div class="zhead" style="margin-top:22px"><h3>小食亭</h3><a class="oplink wide" style="margin:0" href="https://www.oceanpark.com.hk/tc/a-day-at-the-park/dining-shopping/food-kiosks" target="_blank" rel="noopener">🔗 到海洋公園官網看小食亭詳情</a></div><p class="note" style="margin:0 0 10px">小食亭價錢沒有在此列出，請到場自己查看價目表，再記錄在「晚餐偵探」。高峰樂園亦有小食亭。</p><div class="rlist">${KIOSKS.map(([n,l,d,f,t])=>`<div class="card rc"><div class="kph"><img src="img/${f}.jpg" alt="${esc(n)}" loading="lazy"></div><h3 style="margin:10px 0 4px">${esc(n)} ${t?`<span class="tag g">${t}</span>`:''}</h3><span class="tag">${esc(l)}</span><p class="rd">${esc(d)}</p></div>`).join('')}</div>${say('餐牌價錢還未計服務費！$200 的食物加一後要付多少？6 人到最低消費 $150 的餐廳，最少要付多少？')}<p class="note">食物相片及價錢來源：香港海洋公園官方餐牌（圖片只供參考）。只列出部分菜式。大部分餐廳接受現金、八達通和電子支付。旅行當晚的餐牌及價錢以餐廳公布為準。</p>`,
  s:`<div class="zhead"><h3>手信商店</h3></div><div class="shopg">${SHOPS.map(r=>`<div class="card shc">${ic(r[3])}<div><b>${esc(r[0])}</b><span class="tag">${esc(r[1])}</span><p>${esc(r[2])}</p></div></div>`).join('')}</div><p class="note">園內膠袋另外收費，記得自備環保袋。</p>
  <div class="zhead" style="margin-top:22px"><h3>手信價錢</h3><span class="zone">海洋公園網上商店</span></div><div class="more"><span>🎁 以下只是部分手信，海洋公園還有很多款式！旅行前可以先上網看看，想想買甚麼。</span><a class="oplink wide" href="https://eshop.oceanpark.com.hk" target="_blank" rel="noopener" style="margin:0">🔗 到海洋公園網上商店看更多</a><div class="catl">${[['海洋公園紀念品','ocean-park-souvenirs'],['Panda Friends','panda-friends'],['糖果屋系列','candy-house-collection'],['動物系列','ocean-park-animals'],['海洋動物系列','ocean-animals-collection'],['北極動物系列','arctic-animals-collection']].map(([l,s])=>`<a href="${'https://eshop.oceanpark.com.hk/categories/'+s}" target="_blank" rel="noopener">${l} ›</a>`).join('')}</div></div>${[['$100 以下',0,99],['$100 – $150',100,150],['$151 – $199',151,199],['$200 或以上',200,1e9]].map(([l,a,b])=>{const its=PG.filter(x=>x[1]>=a&&x[1]<=b);return its.length?`<div class="band"><span class="bl">${l}</span><div class="pgrid">${its.map(x=>`<a class="pt ph" href="${GCAT[x[2].split('-')[0]]||'https://eshop.oceanpark.com.hk'}" target="_blank" rel="noopener"><img src="img/g/${x[2]}.jpg" alt="${esc(x[0])}" loading="lazy"><span>${esc(x[0])}</span><b>${money(x[1])}</b><em class="go">看官網 ›</em></a>`).join('')}</div></div>`:''}).join('')}${say('想一想：同樣用 $180，可以買一個毛絨匙扣，也可以買兩個 $90 的磁貼。哪一個選擇最適合你們？')}<p class="note">圖片及價錢來源：香港海洋公園網上商店（2026年12月），只供參考。園內商店的貨品及價錢可能不同，以店內標價為準。</p>`}[it];
  return `<div class="itabs">${T.map(([k,l,i])=>`<button data-it="${k}" aria-pressed="${it===k}" style="display:flex;gap:8px;align-items:center"><span style="width:30px;display:inline-block">${ic(i)}</span>${l}</button>`).join('')}</div>${body}`;
@@ -675,7 +683,7 @@ function summary(){
  `問答：答對 ${Object.values(S.quiz).filter(Boolean).length}/${Object.keys(S.quiz).length}`,
  `徽章：${BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無'}`,
  `獎勵計劃建議：${virtues().map(x=>x.n+' +'+x.v).join('；')}`,
- r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；「${r.text}」`:'反思：未完成'].join('\n');
+ r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；合作：${r.team||'未答'}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；「${r.text}」`:'反思：未完成'].join('\n');
 }
 function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';v.innerHTML=(V[S.view]||V.home)();
  doneBar();$('main').scrollTop=0}
@@ -738,7 +746,7 @@ document.addEventListener('click',e=>{
   const before=budget(bt)-spent(bt);
   S.txns.push({id:Date.now(),type:bt,item,price,need:$('bN').value,who:$('bW').value,t:new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'})});save();render();
   $('bFb').innerHTML=price>before?`<div class="fb no">超支 ${money(price-before)}！想想下次怎樣調整。</div>`:say(`已記錄！還剩 ${money(before-price)}。`)}
- if(id==='rSave'){S.reflect={sat:$('rS').value,reg:$('rR').value,use:[...document.querySelectorAll('input[name=rU]:checked')].map(x=>x.value),text:$('rT').value.trim()};save();go('result');confetti()}
+ if(id==='rSave'){S.reflect={sat:$('rS').value,reg:$('rR').value,team:$('rTm').value,use:[...document.querySelectorAll('input[name=rU]:checked')].map(x=>x.value),text:$('rT').value.trim()};save();go('result');confetti()}
  if(id==='cp'){navigator.clipboard.writeText(summary()).then(()=>{$('cpMsg').textContent='已複製 ✓'},()=>{$('cpMsg').textContent='未能複製，請截圖'})}
 });
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.lv');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
