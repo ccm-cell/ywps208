@@ -149,7 +149,7 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .dim{opacity:.42;filter:grayscale(.6)}.mine{outline:4px solid var(--mint);outline-offset:2px}
 .zone{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;background:#d8f7ee;color:#0d7a5f}.zone.no{background:#eee;color:#888}
 .own{display:flex;gap:12px;align-items:center;background:#eefaf6;border-radius:18px;padding:12px 16px;margin:10px 0}.own>:first-child{width:52px!important;height:52px!important;max-width:52px;flex:none}.own>span:last-child{flex:1;font-size:17px;line-height:1.55}
-.tgear{cursor:pointer;border:0;font:inherit;font-weight:900;background:#fff;color:var(--deep);box-shadow:0 4px 0 #d6ecf7}.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
+.tgear{cursor:pointer;border:0;font:inherit;font-weight:900;background:#fff;color:var(--deep);box-shadow:0 4px 0 #d6ecf7}.team{display:flex;gap:14px;align-items:center;background:#fff7df;border-radius:24px;padding:14px 18px}.team>:first-child{width:64px;flex:none}.team b{font-size:20px;color:var(--deep)}.team p{margin:4px 0 0;font-size:16px;line-height:1.55}.teamline{background:#fff7df;border-radius:999px;padding:10px 18px;font-weight:900;color:#7a5a00;margin:0 0 14px;text-align:center}.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
 .fb{padding:14px 18px;border-radius:20px;font-weight:900;margin-top:10px}
 .fb.ok{background:#d8f7ee;color:#137a56}.fb.no{background:#ffe3e3;color:#c23d3d}
 .dish{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
@@ -399,7 +399,7 @@ const DEF={setup:{group:'',cls:'4A',members:6,names:'',own:0,zone:''},cfg:{dinne
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEF)}
 if(!S.v||S.v<2){if(S.cfg&&+S.cfg.dinner===120)S.cfg.dinner=200;S.v=2}if(!S.qpick)S.qpick={};if(!S.rc)S.rc=[false,false,false];if(!S.gcmp)S.gcmp=[];if(S.gpick===undefined)S.gpick=null;if(S.plan===undefined)S.plan=null;
-if(S.view==='quiz'||S.view==='m-quiz')S.view='home';
+if(S.view==='quiz'||S.view==='m-quiz')S.view='home';if(S.setup)S.setup.zone='';
 const save=()=>{const el=document.getElementById('saveChip');try{localStorage.setItem(KEY,JSON.stringify(S));if(el){el.textContent='✓ 已自動儲存 '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});el.className='save ok'}}catch(e){if(el){el.textContent='⚠ 未能儲存，請通知老師';el.className='save bad'}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -496,9 +496,10 @@ function header(){
 const back=`<button class="ghost back" data-go="home">← 返回地圖</button>`;
 const ROLES=[['讀題員','讀出任務和題目'],['計算員','負責計算價錢'],['記錄員','操作 iPad 輸入'],['檢查員','檢查預算和收據']];
 const members=()=>{const n=String(S.setup.names||'').split(/[,，、\s]+/).filter(Boolean);const m=+S.setup.members||6;return Array.from({length:m},(_,i)=>n[i]||('組員'+(i+1)))};
+const TEAM=`<div class="teamline">🤝 全組一起討論、輪流操作 iPad，每個人都要參與！</div>`;
 const roleRow=i=>{const m=members();return `<div class="roles"><b>本關崗位</b>${ROLES.map((r,k)=>`<span title="${r[1]}"><em>${r[0]}</em>${esc(m[(i*ROLES.length+k)%m.length])}</span>`).join('')}<span class="note" style="background:none">其他組員：一起觀察和討論</span></div>`};
 const MTH={plan:[6,3],dinner:[4],change:[5,4],three:[0],compare:[4,5],buy:[6,4],reflect:[0,3]};
-const mhead=(icon,t,sub)=>{const th=MTH[S.view.slice(2)]||[];const mi=MIS.findIndex(m=>'m-'+m[0]===S.view);return `<div class="mhead">${back}<div class="bob">${ic(icon)}</div><div><h2>${t}</h2><p class="muted" style="margin:6px 0 0">${sub}</p>${th.length?`<div style="margin-top:8px">${th.map(i=>`<span class="tag g">智理財：${TH[i]}</span> `).join('')}</div>`:''}</div></div>${mi>0&&S.setup.group?roleRow(mi):''}`};
+const mhead=(icon,t,sub)=>{const th=MTH[S.view.slice(2)]||[];const mi=MIS.findIndex(m=>'m-'+m[0]===S.view);return `<div class="mhead">${back}<div class="bob">${ic(icon)}</div><div><h2>${t}</h2><p class="muted" style="margin:6px 0 0">${sub}</p>${th.length?`<div style="margin-top:8px">${th.map(i=>`<span class="tag g">智理財：${TH[i]}</span> `).join('')}</div>`:''}</div></div>${mi>0?TEAM:''}`};
 function bars(){
  return `<div class="bars">${['dinner','gift'].map(t=>{const b=budget(t),s=spent(t),pc=b?Math.min(100,s/b*100):0;
  return `<div class="bud">${ic(t==='dinner'?'bowl':'gift')}<div style="flex:1"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b class="hand" style="font-size:20px">${t==='dinner'?'晚餐':'手信'}錢包</b><span>剩 <b style="color:${s>b?'var(--bad)':'var(--ok)'}">${money(b-s)}</b> / ${money(b)}</span></div><div class="bar"><i class="${s>b?'over':''}" style="width:${pc}%"></i></div></div></div>`}).join('')}</div>`;
@@ -514,7 +515,7 @@ home(){
  const msg=n===0?'一起出發！跟着地圖逐關完成任務，賺取徽章！':n===MIS.length?'全部完成！你們是精明小達人！':`做得好！已完成 ${n} 關，還有 ${MIS.length-n} 關。分數靠「精明」，不是靠「用得多」！`;
  return `<div class="home"><div class="card mapbox">${mapSVG()}</div><div class="side">
  ${say(msg)}<div id="lockMsg"></div>
- ${(()=>{const ci=MIS.findIndex((m,i)=>unlocked(i)&&!m[4]());return ci>0&&S.setup.group?roleRow(ci).replace('本關崗位','第 '+(ci+1)+' 關崗位'):''})()}
+ <div class="team">${ic('dolphin')}<div><b>合作學習</b><p>每一關都要全組一起討論，輪流讀題、計算、記錄和檢查，聽完每個人的意見才作決定。</p></div></div>
  <div class="card"><b class="hand" style="font-size:20px">闖關進度 ${n} / ${MIS.length}</b><div class="prog" style="margin-top:8px">${MIS.map(m=>`<i class="${m[4]()?'d':''}"></i>`).join('')}</div></div>
  <div class="card">${bars()}</div></div></div>`;
 },
@@ -525,10 +526,10 @@ home(){
  <div class="row"><label>班別<select id="sCls">${cls.map(c=>`<option ${c===S.setup.cls?'selected':''}>${c}</option>`).join('')}</select></label>
  <label>組員人數<input id="sMem" type="number" min="1" max="10" inputmode="numeric" value="${esc(S.setup.members)}"></label></div>
  <div class="row"><label>自備晚餐人數<input id="sOwn" type="number" min="0" max="10" inputmode="numeric" value="${esc(S.setup.own||0)}"></label>
- <label>指定用餐區域<select id="sZone">${[['','未編配（聽從老師安排）'],['海濱樂園','海濱樂園'],['高峰樂園','高峰樂園']].map(([v,l])=>`<option value="${v}" ${S.setup.zone===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+</div>
  <p class="note" style="margin:0">自備晚餐的同學不用晚餐預算，晚餐預算只計算在園內買晚餐的人數。</p>
- <p class="note" style="margin:0">每一關會自動輪流分配讀題員、計算員、記錄員和檢查員（以組員 1、2、3…稱呼），讓每位組員都有機會參與。</p>
- <p class="muted" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。</p>
+ <p class="note" style="margin:0">每一關都要全組合作：一起討論、輪流操作 iPad。</p>
+ <p class="muted" id="sSum" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。</p>
  <button class="pri" id="sSave">出發！</button>
  <button class="ghost" id="rstOpen" style="margin-top:4px">🗑 清除記錄，重新開始（老師用）</button></div>
  <details class="card" id="tBox" style="margin-top:20px"><summary><b>⚙ 老師設定（清除記錄、預算、解鎖關卡、備份）</b></summary>
@@ -704,7 +705,7 @@ document.addEventListener('click',e=>{
  if(id==='qRe'){S.qi=0;save();render();return}
  if(id==='tGo'){go('m-setup');setTimeout(()=>{const b=$('rstOpen');if(b)b.click()},50);return}
  if(id==='rstOpen'){const d=$('tBox');d.open=true;d.scrollIntoView({behavior:'smooth'});$('tPin').focus();$('tMsg').innerHTML='<div class="fb ok">請輸入老師密碼，再按「清除全部記錄」兩次。</div>';return}
- if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));S.setup.zone=$('sZone').value;save();go('home');confetti()}
+ if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));save();go('home');confetti()}
  if(id==='tSave'||id==='tReset'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">密碼不正確</div>';return}
   if(id==='tSave'){S.cfg.dinner=+$('tD').value||0;S.cfg.gift=+$('tG').value||0;S.cfg.free=$('tFree').checked;S.cfg.form=$('tForm').value.trim();save();render()}
   else if(t.dataset.sure){S=structuredClone(DEF);save();render()}else{t.dataset.sure=1;t.textContent='再按一次確認清除'}}
@@ -725,7 +726,10 @@ document.addEventListener('click',e=>{
  if(id==='cp'){navigator.clipboard.writeText(summary()).then(()=>{$('cpMsg').textContent='已複製 ✓'},()=>{$('cpMsg').textContent='未能複製，請截圖'})}
 });
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.lv');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-document.addEventListener('change',e=>{const r=e.target.dataset.rc;if(r!=null){S.rc[+r]=e.target.checked;save();header();if(S.rc.every(Boolean)){confetti();doneBar()}return}const c=e.target.dataset.chk;if(c!=null){S.checks[+c]=e.target.checked;save();header();if(S.checks.every(Boolean)){confetti();doneBar()}}});
+const sumTxt=()=>`每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。`;
+function liveSetup(){if(!$('sMem'))return;S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));save();header();if($('sSum'))$('sSum').textContent=sumTxt()}
+document.addEventListener('input',e=>{if(['sGroup','sMem','sOwn'].includes(e.target.id))liveSetup()});
+document.addEventListener('change',e=>{if(['sGroup','sCls','sMem','sOwn'].includes(e.target.id)){liveSetup();return}const r=e.target.dataset.rc;if(r!=null){S.rc[+r]=e.target.checked;save();header();if(S.rc.every(Boolean)){confetti();doneBar()}return}const c=e.target.dataset.chk;if(c!=null){S.checks[+c]=e.target.checked;save();header();if(S.checks.every(Boolean)){confetti();doneBar()}}});
 render();
 }
 </script>
