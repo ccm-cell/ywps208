@@ -426,6 +426,7 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
 const grade=()=>+S.setup.cls[0]||4;
 const eaters=()=>Math.max(0,(+S.setup.members||1)-(+S.setup.own||0));
+const APPV='12-28 動畫版';
 const BUDGET={dinner:200,gift:100}; /* 全部組別統一：每人晚餐 $200、每人手信 $100 */
 const budget=t=>(BUDGET[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
 const allOwn=()=>eaters()===0;
@@ -569,7 +570,7 @@ home(){
  <details class="card" id="tBox" style="margin-top:20px"><summary><b>⚙ 老師設定（清除記錄）</b></summary>
  <p class="note" style="margin:10px 0 6px">測試後或活動前，輸入老師密碼，再按兩次「清除全部記錄」，這部 iPad 的記錄就會全部清除。</p>
  <div class="row"><label>老師密碼<input id="tPin" type="password" inputmode="numeric"></label><button class="pri" id="tReset" style="align-self:end">🗑 清除全部記錄</button></div><div id="tMsg"></div>
- <p style="margin:16px 0 0;background:#f5f7fa;border-radius:18px;padding:12px 16px">💰 預算（全部組別統一）：每人晚餐 <b>$200</b>、每人手信 <b>$100</b>。</p></details>`;
+ <p style="margin:16px 0 0;background:#f5f7fa;border-radius:18px;padding:12px 16px">💰 預算（全部組別統一）：每人晚餐 <b>$200</b>、每人手信 <b>$100</b>。</p><p class="note" style="margin:10px 0 0">App 版本：${APPV}　動畫：${RM?'已關閉（iPad 開了「減少動態效果」）':'已開啟'}</p></details>`;
 },
 'm-plan'(){
  const tot=budget('dinner')+budget('gift'),v=S.plan??Math.round(tot*.1);
