@@ -421,7 +421,8 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
 const grade=()=>+S.setup.cls[0]||4;
 const eaters=()=>Math.max(0,(+S.setup.members||1)-(+S.setup.own||0));
-const budget=t=>(+S.cfg[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
+const BUDGET={dinner:200,gift:100}; /* 全部組別統一預算：如要更改，改這裏再上載網站 */
+const budget=t=>(BUDGET[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
 const allOwn=()=>eaters()===0;
 const zoneOf=s=>s.includes('海濱')?'海濱樂園':(s.includes('高峰')?'高峰樂園':'各區');
 const zTag=z=>!S.setup.zone||z==='各區'?`<span class="zone">${z}</span>`:z===S.setup.zone?`<span class="zone">✓ ${z}（本組區域）</span>`:`<span class="zone no">${z}（非本組區域）</span>`;
@@ -557,17 +558,17 @@ home(){
 </div>
  <p class="note" style="margin:0">自備晚餐的同學不用晚餐預算，晚餐預算只計算在園內買晚餐的人數。</p>
  <p class="note" style="margin:0">每一關都要全組合作：一起討論、輪流操作 iPad。</p>
- <p class="muted" id="sSum" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。</p>
+ <p class="muted" id="sSum" style="margin:0">每人晚餐 ${money(BUDGET.dinner)}、手信 ${money(BUDGET.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。</p>
  <button class="pri" id="sSave">出發！</button>
  <button class="ghost" id="rstOpen" style="margin-top:4px">🗑 清除記錄，重新開始（老師用）</button></div>
- <details class="card" id="tBox" style="margin-top:20px"><summary><b>⚙ 老師設定（清除記錄、預算、解鎖關卡、備份）</b></summary>
- <div class="row" style="margin-top:12px"><label>密碼<input id="tPin" type="password" inputmode="numeric"></label><label>每人晚餐預算<input id="tD" type="number" value="${S.cfg.dinner}"></label><label>每人手信預算<input id="tG" type="number" value="${S.cfg.gift}"></label></div>
- <label class="chk" style="margin-top:12px"><input type="checkbox" id="tFree" ${S.cfg.free?'checked':''}><span>解鎖全部關卡（任務次序可自由調動）</span></label>
- <div class="row" style="margin-top:12px"><button class="sec" id="tSave">更新設定</button><button class="ghost" id="tReset">清除全部記錄</button></div>
- <label style="display:block;margin-top:14px">Google 表單預先填入連結（如未內置）<input id="tForm" value="${esc(S.cfg.form||'')}" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry...=CLASS"></label>
- <h3 style="margin:18px 0 6px">備份及還原</h3><p class="note" style="margin:0 0 8px">記錄會自動儲存在這部 iPad。如需轉用另一部 iPad，先在舊機按「複製備份碼」，再在新機貼上並按「還原」（需要老師密碼）。</p>
- <textarea id="bkTxt" rows="3" placeholder="在此貼上備份碼"></textarea>
- <div class="row" style="margin-top:10px"><button class="ghost" id="bkCopy">複製備份碼</button><button class="ghost" id="bkLoad">還原</button></div><div id="tMsg"></div></details>`;
+ <details class="card" id="tBox" style="margin-top:20px"><summary><b>⚙ 老師設定（清除記錄）</b></summary>
+ <p class="note" style="margin:10px 0 6px">測試後或活動前，輸入老師密碼，再按兩次「清除全部記錄」，這部 iPad 的記錄就會全部清除。</p>
+ <div class="row"><label>老師密碼<input id="tPin" type="password" inputmode="numeric"></label><button class="pri" id="tReset" style="align-self:end">🗑 清除全部記錄</button></div><div id="tMsg"></div>
+ <details style="margin-top:16px;background:#f5f7fa;border-radius:18px;padding:12px 16px"><summary><b>管理員設置</b></summary>
+ <p style="margin:10px 0 4px">現時預算（全部組別統一）：每人晚餐 <b>${money(BUDGET.dinner)}</b>、每人手信 <b>${money(BUDGET.gift)}</b></p>
+ <p class="note" style="margin:0 0 10px">如需更改預算，請通知負責老師更新網站；更新後所有 iPad 重新整理，就會一同使用新預算。</p>
+ <label class="chk"><input type="checkbox" id="tFree" ${S.cfg.free?'checked':''}><span>解鎖全部關卡（測試用，任務次序可自由調動）</span></label>
+ <button class="sec" id="tSave" style="margin-top:10px">更新設定</button></details></details>`;
 },
 'm-plan'(){
  const tot=budget('dinner')+budget('gift'),v=S.plan??Math.round(tot*.1);
@@ -750,8 +751,8 @@ document.addEventListener('click',e=>{
  if(t.id==='sndT'){S.cfg.mute=!S.cfg.mute;save();header();if(!S.cfg.mute)sfx('ok');return}
  if(id==='gGo'){const m=$('gModal');if(m)m.remove();go('home');confetti();return}
  if(id==='tSave'||id==='tReset'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">密碼不正確</div>';return}
-  if(id==='tSave'){S.cfg.dinner=+$('tD').value||0;S.cfg.gift=+$('tG').value||0;S.cfg.free=$('tFree').checked;S.cfg.form=$('tForm').value.trim();save();render()}
-  else if(t.dataset.sure){S=structuredClone(DEF);save();render()}else{t.dataset.sure=1;t.textContent='再按一次確認清除'}}
+  if(id==='tSave'){S.cfg.free=$('tFree').checked;save();render()}
+  else if(t.dataset.sure){S=structuredClone(DEF);save();render();confetti()}else{t.dataset.sure=1;t.textContent='再按一次確認清除'}}
  if(id==='bkCopy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bkTxt').value=code;navigator.clipboard.writeText(code).then(()=>{$('tMsg').innerHTML='<div class="fb ok">已複製備份碼</div>'},()=>{$('tMsg').innerHTML='<div class="fb ok">備份碼已顯示在上方，請長按複製</div>'});return}
  if(id==='bkLoad'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">請先輸入老師密碼</div>';return}try{const o=JSON.parse(decodeURIComponent(escape(atob($('bkTxt').value.trim()))));S=Object.assign(structuredClone(DEF),o);S.view='home';save();render();confetti()}catch(e){$('tMsg').innerHTML='<div class="fb no">備份碼不正確</div>'}return}
  if(id==='dAdd'){const n=$('dN').value.trim(),p=+$('dP').value;if(!n||!(p>0))return;S.menu.push({n,p,full:+$('dF').value,health:+$('dH').value});save();render()}
@@ -774,7 +775,7 @@ document.addEventListener('click',e=>{
  if(id==='cp'){navigator.clipboard.writeText(summary()).then(()=>{$('cpMsg').textContent='已複製 ✓'},()=>{$('cpMsg').textContent='未能複製，請截圖'})}
 });
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.lv');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-const sumTxt=()=>`每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。`;
+const sumTxt=()=>`每人晚餐 ${money(BUDGET.dinner)}、手信 ${money(BUDGET.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。`;
 function liveSetup(){if(!$('sMem'))return;S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));save();header();if($('sSum'))$('sSum').textContent=sumTxt()}
 document.addEventListener('input',e=>{if(['sGroup','sMem','sOwn'].includes(e.target.id))liveSetup()});
 document.addEventListener('change',e=>{if(['sGroup','sCls','sMem','sOwn'].includes(e.target.id)){liveSetup();return}const r=e.target.dataset.rc;if(r!=null){S.rc[+r]=e.target.checked;save();header();if(S.rc.every(Boolean)){confetti();doneBar()}return}const c=e.target.dataset.chk;if(c!=null){S.checks[+c]=e.target.checked;save();header();clearInterval(timer);render()}});
