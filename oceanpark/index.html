@@ -200,6 +200,7 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .dlist{display:grid;gap:2px}.dlist .item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding:6px 0}
 .signc{display:flex;gap:18px;align-items:center;background:#000012!important;color:#fff}.signc img{width:min(42%,320px);border-radius:16px}.sgt{flex:1}.lockc{display:flex;gap:16px;align-items:center;background:#f3f6fa!important}.lockc>:first-child{width:56px;flex:none}
 .signs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#000012;border-radius:22px;padding:8px}.signs img{width:100%;border-radius:14px;display:block}.gsign{display:block;width:min(260px,60%);border-radius:16px;margin:0 0 10px;background:#000012}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:80;font-size:18px;padding:0 28px;min-height:60px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .phx{grid-column:1/-1;height:148px;border-radius:16px;background:repeating-linear-gradient(45deg,#f3fbff 0 14px,#eaf6fd 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.phx span{width:64px;height:64px;opacity:.85}.phx em{font-style:normal;font-weight:700;color:var(--soft);font-size:14px}.phs figcaption{font-size:13px;font-weight:700;padding:5px 8px;color:var(--ink)}
 .oplink{display:block;text-align:center;margin-top:8px;font-weight:900;font-size:16px;line-height:1.4;color:var(--deep);text-decoration:none;padding:8px;border-radius:999px;background:#e3f4ff}.oplink.wide{display:inline-block;padding:10px 20px;margin:0 0 14px}
 .pt.ph{padding:0 0 10px;overflow:hidden;position:relative;text-decoration:none;color:inherit}.pt.ph .go{font-style:normal;font-size:13px;font-weight:900;color:var(--deep)}.catl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.catl a{background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:900;color:var(--deep);text-decoration:none;box-shadow:0 3px 0 #f0dca0}.phs figure{position:relative}.pt.ph::before,.phs figure::before{content:'圖片來源：海洋公園';position:absolute;right:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;z-index:1}.pt.ph img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}.pt.ph span{padding:0 8px}
@@ -463,7 +464,7 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
 const grade=()=>+S.setup.cls[0]||4;
 const eaters=()=>Math.max(0,(+S.setup.members||1)-(+S.setup.own||0));
-const APPV='12-28 動畫版';
+const APPV='2026-12-28 01:12';
 const BUDGET={dinner:200,gift:100}; /* 全部組別統一：每人晚餐 $200、每人手信 $100 */
 const budget=t=>(BUDGET[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
 const allOwn=()=>eaters()===0;
@@ -780,6 +781,9 @@ const HERO=`<svg viewBox="0 0 520 330" role="img" aria-label="海洋公園插圖
  <image href="huazai.png" x="196" y="96" width="98" height="236"/>
 </svg>`;
 $('bubbles').innerHTML=Array.from({length:14},(_,i)=>{const s=8+Math.random()*26;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s"></i>`}).join('');
+/* 自動檢查新版本：打開 App 或由背景返回時，若網站已更新就提示一按更新（記錄會保留） */
+async function checkUpd(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!document.getElementById('updBar')){document.body.insertAdjacentHTML('beforeend',`<button id="updBar" class="pri blink">🔄 App 有新版本，按此更新（記錄會保留）</button>`)}}catch(e){}}
+setTimeout(checkUpd,6000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
 document.addEventListener('click',e=>{
  if(e.target.closest('#upNow')){submitNow(e.target.closest('#upNow'));return}
  const up=e.target.closest('#up');if(up){S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();setTimeout(render,300);return}
@@ -810,6 +814,7 @@ document.addEventListener('click',e=>{
  if(id==='tGo'){go('m-setup');setTimeout(()=>{const b=$('rstOpen');if(b)b.click()},50);return}
  if(id==='rstOpen'){const d=$('tBox');d.open=true;d.scrollIntoView({behavior:'smooth'});$('tPin').focus();$('tMsg').innerHTML='<div class="fb ok">請輸入老師密碼，再按「清除全部記錄」兩次。</div>';return}
  if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));save();document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri blink" id="gGo" style="width:100%;margin-top:14px">明白了，出發！</button></div></div>`)}
+ if(t.id==='updBar'){save();location.replace(location.pathname+'?v='+Date.now());return}
  if(t.id==='gShow'){document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri" id="gClose" style="width:100%;margin-top:14px">關閉</button></div></div>`);return}
  if(t.id==='gClose'){const m=$('gModal');if(m)m.remove();return}
  if(t.id==='sndT'){S.cfg.mute=!S.cfg.mute;save();header();if(!S.cfg.mute)sfx('ok');return}
