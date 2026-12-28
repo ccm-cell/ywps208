@@ -421,10 +421,7 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
 const grade=()=>+S.setup.cls[0]||4;
 const eaters=()=>Math.max(0,(+S.setup.members||1)-(+S.setup.own||0));
-/* 預算設定服務（Apps Script 網頁程式網址）：所有 iPad 由這裏讀取統一預算 */
-const CONFIG_URL='';
-let BUDGET=(()=>{try{const c=JSON.parse(localStorage.getItem('opfin-cfg')||'null');if(c&&c.dinner>=0&&c.gift>=0)return {dinner:+c.dinner,gift:+c.gift}}catch(e){}return {dinner:200,gift:100}})();
-async function loadCfg(){if(!CONFIG_URL)return;try{const r=await fetch(CONFIG_URL+'?api=get&t='+Date.now());const j=await r.json();if(j&&j.ok){const changed=j.dinner!==BUDGET.dinner||j.gift!==BUDGET.gift;BUDGET={dinner:+j.dinner,gift:+j.gift};try{localStorage.setItem('opfin-cfg',JSON.stringify(BUDGET))}catch(e){}if(changed)render()}}catch(e){}}
+const BUDGET={dinner:200,gift:100}; /* 全部組別統一：每人晚餐 $200、每人手信 $100 */
 const budget=t=>(BUDGET[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
 const allOwn=()=>eaters()===0;
 const zoneOf=s=>s.includes('海濱')?'海濱樂園':(s.includes('高峰')?'高峰樂園':'各區');
@@ -567,13 +564,7 @@ home(){
  <details class="card" id="tBox" style="margin-top:20px"><summary><b>⚙ 老師設定（清除記錄）</b></summary>
  <p class="note" style="margin:10px 0 6px">測試後或活動前，輸入老師密碼，再按兩次「清除全部記錄」，這部 iPad 的記錄就會全部清除。</p>
  <div class="row"><label>老師密碼<input id="tPin" type="password" inputmode="numeric"></label><button class="pri" id="tReset" style="align-self:end">🗑 清除全部記錄</button></div><div id="tMsg"></div>
- <details style="margin-top:16px;background:#f5f7fa;border-radius:18px;padding:12px 16px"><summary><b>管理員設置</b></summary>
- <p class="note" style="margin:10px 0 8px">修改後按「儲存並套用到所有 iPad」（需要上面的老師密碼）。其他 iPad 重新整理網頁後，就會一同使用新預算。</p>
- <div class="row"><label>每人晚餐預算 $<input id="aD" type="number" inputmode="numeric" value="${BUDGET.dinner}"></label><label>每人手信預算 $<input id="aG" type="number" inputmode="numeric" value="${BUDGET.gift}"></label></div>
- <button class="pri" id="aSave" style="margin-top:10px">儲存並套用到所有 iPad</button><div id="aMsg"></div>
- <hr style="border:0;border-top:2px dashed var(--line);margin:16px 0">
- <label class="chk"><input type="checkbox" id="tFree" ${S.cfg.free?'checked':''}><span>解鎖全部關卡（測試用，任務次序可自由調動）</span></label>
- <button class="sec" id="tSave" style="margin-top:10px">更新設定</button></details></details>`;
+ <p style="margin:16px 0 0;background:#f5f7fa;border-radius:18px;padding:12px 16px">💰 預算（全部組別統一）：每人晚餐 <b>$200</b>、每人手信 <b>$100</b>。</p></details>`;
 },
 'm-plan'(){
  const tot=budget('dinner')+budget('gift'),v=S.plan??Math.round(tot*.1);
@@ -727,7 +718,6 @@ const HERO=`<svg viewBox="0 0 520 330" role="img" aria-label="海洋公園插圖
  <image href="huazai.png" x="196" y="96" width="98" height="236"/>
 </svg>`;
 $('bubbles').innerHTML=Array.from({length:14},(_,i)=>{const s=8+Math.random()*26;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s"></i>`}).join('');
-loadCfg();
 document.addEventListener('click',e=>{
  if(e.target.closest('#upNow')){submitNow(e.target.closest('#upNow'));return}
  const up=e.target.closest('#up');if(up){S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();setTimeout(render,300);return}
@@ -752,13 +742,6 @@ document.addEventListener('click',e=>{
  if(id==='qPrev'){qsel=null;S.qi=Math.max(0,S.qi-1);save();render();return}
  if(id==='qRe'){S.qi=0;save();render();return}
  if(id==='tGo'){go('m-setup');setTimeout(()=>{const b=$('rstOpen');if(b)b.click()},50);return}
- if(t.id==='aSave'){const m=$('aMsg'),d=+$('aD').value,g=+$('aG').value;
-  if($('tPin').value!=='2027'){m.innerHTML='<div class="fb no">請先在上面輸入老師密碼</div>';return}
-  if(!(d>=0&&g>=0)){m.innerHTML='<div class="fb no">請輸入正確的數字</div>';return}
-  if(!CONFIG_URL){m.innerHTML='<div class="fb no">未連接預算設定服務，暫時未能套用到所有 iPad。</div>';return}
-  t.disabled=true;t.textContent='儲存中…';
-  fetch(CONFIG_URL+'?api=set&pin=2027&dinner='+d+'&gift='+g+'&t='+Date.now()).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'');BUDGET={dinner:+j.dinner,gift:+j.gift};try{localStorage.setItem('opfin-cfg',JSON.stringify(BUDGET))}catch(e){}save();render();confetti();setTimeout(()=>{const b=$('tBox');if(b){b.open=true;b.querySelector('details').open=true;$('aMsg').innerHTML='<div class="fb ok">已儲存：每人晚餐 '+money(BUDGET.dinner)+'、手信 '+money(BUDGET.gift)+'。其他 iPad 重新整理後會使用新預算。</div>'}},60)})
-  .catch(e=>{t.disabled=false;t.textContent='儲存並套用到所有 iPad';m.innerHTML='<div class="fb no">儲存失敗：'+esc(e.message||'請檢查網絡')+'</div>'});return}
  if(id==='rstOpen'){const d=$('tBox');d.open=true;d.scrollIntoView({behavior:'smooth'});$('tPin').focus();$('tMsg').innerHTML='<div class="fb ok">請輸入老師密碼，再按「清除全部記錄」兩次。</div>';return}
  if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));save();document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri blink" id="gGo" style="width:100%;margin-top:14px">明白了，出發！</button></div></div>`)}
  if(t.id==='gShow'){document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri" id="gClose" style="width:100%;margin-top:14px">關閉</button></div></div>`);return}
