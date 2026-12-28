@@ -130,6 +130,11 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .mhead h2{font-size:34px;margin:0;line-height:1.1;color:var(--deep)}
 .item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:2px dashed var(--line);flex-wrap:wrap}
 .tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;background:#e5f4fb}
+.rule{display:flex;gap:14px;align-items:flex-start;background:#fff0ec;border:3px solid #ff7f61;border-radius:22px;padding:14px 18px;margin:0 0 16px;box-shadow:0 5px 0 #ffc9bb}.rule .ex{flex:none;width:44px;height:44px;border-radius:50%;background:#ff7f61;color:#fff;font:900 28px/44px sans-serif;text-align:center}.rule b.h{display:block;color:#c8402a;font-size:20px;margin-bottom:2px}.rule p{margin:2px 0;font-size:16px;line-height:1.55}
+.zhead{display:flex;align-items:center;gap:10px;margin:18px 0 10px}.zhead h3{margin:0;color:var(--deep)}
+.dim{opacity:.42;filter:grayscale(.6)}.mine{outline:4px solid var(--mint);outline-offset:2px}
+.zone{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;background:#d8f7ee;color:#0d7a5f}.zone.no{background:#eee;color:#888}
+.own{display:flex;gap:12px;align-items:center;background:#eefaf6;border-radius:18px;padding:12px 16px;margin:10px 0}.own>:first-child{width:52px!important;height:52px!important;max-width:52px;flex:none}.own>span:last-child{flex:1;font-size:17px;line-height:1.55}
 .tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
 .fb{padding:14px 18px;border-radius:20px;font-weight:900;margin-top:10px}
 .fb.ok{background:#d8f7ee;color:#137a56}.fb.no{background:#ffe3e3;color:#c23d3d}
@@ -282,13 +287,13 @@ const QART=[
 const KEY='opfin-v1';
 const RESTS=[
  ['熊貓薈 Club Panda','海濱樂園','亞洲菜、燒味、點心、熊貓造型包；先付款後取餐','panda'],
- ['海洋冰室 Café Ocean','南朝坊 · 海洋天地','港式及東南亞菜，有海景','dolphin'],
- ['灣景餐廳 The Bayview','南朝坊 · 海洋天地','沙律、意粉、咖喱、叻沙等；主菜 $168–$178，兒童餐 $208；全部清真認證','fish'],
+ ['海洋冰室 Café Ocean','高峰樂園 · 海洋天地','港式及東南亞菜，有海景','dolphin'],
+ ['灣景餐廳 The Bayview','高峰樂園 · 海洋天地','沙律、意粉、咖喱、叻沙等；主菜 $168–$178，兒童餐 $208；全部清真認證','fish'],
  ['冰極餐廳 Tuxedos','高峰樂園 · 冰極天地','國際菜，可一邊用餐一邊看企鵝；每人最低消費 $100，另收一成服務費','penguin'],
  ['海龍王餐廳 Neptune\'s','海濱樂園 · 夢幻水都','全港最大水族館餐廳，中菜；晚市四人套餐 $2,580；另收一成服務費','octo'],
  ['爐炭燒 Ginger Grill','海濱樂園 · 夢幻水都','白炭明火燒烤泰國菜；每人最低消費 $150，另收一成服務費','bowl'],
  ['水都餅店 Aqua City Bakery','海濱樂園 · 夢幻水都','麵包、甜品、飲品','cup'],
- ['小食亭','各區','熱狗、炸雞、薯條等小食','fries']
+ ['各區小食亭','各區','兩個園區都有多個小食亭，價錢不在此列出，請到場自行查看價目表','fries']
 ];
 const SHOPS=[
  ['海濱禮品店 Waterfront Gifts','海濱樂園 · 夢幻水都','各主題紀念品，適合買給家人和朋友','gift'],
@@ -306,7 +311,7 @@ function uploadUrl(){
  const base=FORM_URL||S.cfg.form||'';if(!base)return '';
  const b=badges(),r=S.reflect||{},tot=budget('dinner')+budget('gift'),used=spent('dinner')+spent('gift');
  const V={CLASS:S.setup.cls,GROUP:S.setup.group||'（未填）',POINTS:String(points()),
-  SPEND:`晚餐 ${money(spent('dinner'))}／${money(budget('dinner'))}；手信 ${money(spent('gift'))}／${money(budget('gift'))}；剩餘 ${money(tot-used)}；儲蓄目標 ${S.plan!=null?money(S.plan):'未定'}`,
+  SPEND:`晚餐 ${money(spent('dinner'))}／${money(budget('dinner'))}${+S.setup.own?`（自備晚餐 ${S.setup.own} 人）`:''}${S.setup.zone?`［${S.setup.zone}］`:''}；手信 ${money(spent('gift'))}／${money(budget('gift'))}；剩餘 ${money(tot-used)}；儲蓄目標 ${S.plan!=null?money(S.plan):'未定'}`,
   BADGES:BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無',REWARD:virtues().map(x=>x.n+' +'+x.v).join('；'),
   REFLECT:S.reflect?`滿意 ${r.sat}/5；後悔：${r.reg}；剩錢：${r.use}；${r.text}`:'未完成',DETAIL:summary()};
  try{const u=new URL(base);for(const [k,v] of [...u.searchParams]){const t=v.trim().toUpperCase();if(V[t]!=null)u.searchParams.set(k,V[t])}u.searchParams.set('usp','pp_url');return u.toString()}catch(e){return ''}
@@ -376,7 +381,7 @@ const QS=[
 
 ];
 const BADGES=[['star','格價達人','比較3個晚餐選擇及2件手信'],['coin','找贖神算','自己正確計算找贖'],['bag','精明消費者','晚餐和手信都沒有超支'],['gift','送禮有心人','買了一份送給別人的手信'],['octo','理財博士','答對8題或以上，正確率達八成'],['piggy','儲蓄之星','完成任務後達到預算計劃的儲蓄目標']];
-const DEF={setup:{group:'',cls:'4A',members:6,names:''},cfg:{dinner:120,gift:80},menu:[],pick:null,change:null,compare:[],gcmp:[],gpick:null,checks:[false,false,false],rc:[false,false,false],plan:null,txns:[],quiz:{},qpick:{},qi:0,reflect:null,view:'home'};
+const DEF={setup:{group:'',cls:'4A',members:6,names:'',own:0,zone:''},cfg:{dinner:120,gift:80},menu:[],pick:null,change:null,compare:[],gcmp:[],gpick:null,checks:[false,false,false],rc:[false,false,false],plan:null,txns:[],quiz:{},qpick:{},qi:0,reflect:null,view:'home'};
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEF)}
 if(!S.qpick)S.qpick={};if(!S.rc)S.rc=[false,false,false];if(!S.gcmp)S.gcmp=[];if(S.gpick===undefined)S.gpick=null;if(S.plan===undefined)S.plan=null;
@@ -385,7 +390,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
 const grade=()=>+S.setup.cls[0]||4;
-const budget=t=>(+S.cfg[t]||0)*(+S.setup.members||1);
+const eaters=()=>Math.max(0,(+S.setup.members||1)-(+S.setup.own||0));
+const budget=t=>(+S.cfg[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
+const allOwn=()=>eaters()===0;
+const zoneOf=s=>s.includes('海濱')?'海濱樂園':(s.includes('高峰')?'高峰樂園':'各區');
+const zTag=z=>!S.setup.zone||z==='各區'?`<span class="zone">${z}</span>`:z===S.setup.zone?`<span class="zone">✓ ${z}（本組區域）</span>`:`<span class="zone no">${z}（非本組區域）</span>`;
+const zCls=z=>S.setup.zone&&z!=='各區'?(z===S.setup.zone?'mine':'dim'):'';
+const RULE=()=>`<div class="rule"><div class="ex">!</div><div><b class="h">必須遵守：只可在老師指定的區域用餐</b><p>當天部分級別會被編配<b>指定用餐區域</b>。同學<b>必須</b>按老師安排，只到本組區域內的餐廳及小食亭購買晚餐，<b>嚴禁</b>自行前往其他區域。</p><p>以下餐廳資料<b>只供參考</b>，不代表你可以前往。${S.setup.zone?`本組指定區域：<b>${S.setup.zone}</b>。`:'請聽從帶隊老師的安排。'}</p></div></div>`;
 const spent=t=>S.txns.filter(x=>x.type===t).reduce((a,b)=>a+(+b.price||0),0);
 const myQs=()=>QS.map((q,i)=>({...q,i})).filter(q=>q.g<=grade());
 
@@ -395,7 +406,7 @@ const say=(t,cls='')=>`<div class="tip ${cls}">${MAS('bob')}<div class="bubble">
 function badges(){
  const qa=Object.values(S.quiz),qc=qa.filter(Boolean).length;
  const tot=budget('dinner')+budget('gift'),left=tot-spent('dinner')-spent('gift');
- const hasD=S.txns.some(x=>x.type==='dinner'),hasG=S.txns.some(x=>x.type==='gift');
+ const hasD=allOwn()||S.txns.some(x=>x.type==='dinner'),hasG=S.txns.some(x=>x.type==='gift');
  return [S.menu.length>=3&&S.gcmp.length>=2,!!(S.change&&S.change.ok),hasD&&hasG&&spent('dinner')<=budget('dinner')&&spent('gift')<=budget('gift'),S.txns.some(x=>x.type==='gift'&&x.who&&x.who!=='自己'),qc>=8&&qc/Math.max(qa.length,1)>=.8,hasD&&hasG&&left>=Math.max(S.plan||0,tot*.05)];
 }
 function virtues(){
@@ -501,8 +512,11 @@ home(){
  <label>小組名稱<input id="sGroup" value="${esc(S.setup.group)}" placeholder="例如：海豚隊"></label>
  <div class="row"><label>班別<select id="sCls">${cls.map(c=>`<option ${c===S.setup.cls?'selected':''}>${c}</option>`).join('')}</select></label>
  <label>組員人數<input id="sMem" type="number" min="1" max="10" inputmode="numeric" value="${esc(S.setup.members)}"></label></div>
+ <div class="row"><label>自備晚餐人數<input id="sOwn" type="number" min="0" max="10" inputmode="numeric" value="${esc(S.setup.own||0)}"></label>
+ <label>指定用餐區域<select id="sZone">${[['','未編配（聽從老師安排）'],['海濱樂園','海濱樂園'],['高峰樂園','高峰樂園']].map(([v,l])=>`<option value="${v}" ${S.setup.zone===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ <p class="note" style="margin:0">自備晚餐的同學不用晚餐預算，晚餐預算只計算在園內買晚餐的人數。</p>
  <p class="note" style="margin:0">每一關會自動輪流分配讀題員、計算員、記錄員和檢查員（以組員 1、2、3…稱呼），讓每位組員都有機會參與。</p>
- <p class="muted" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}、手信 ${money(budget('gift'))}。</p>
+ <p class="muted" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。</p>
  <button class="pri" id="sSave">出發！</button></div>
  <details class="card" style="margin-top:20px"><summary><b>老師設定</b></summary>
  <div class="row" style="margin-top:12px"><label>密碼<input id="tPin" type="password" inputmode="numeric"></label><label>每人晚餐預算<input id="tD" type="number" value="${S.cfg.dinner}"></label><label>每人手信預算<input id="tG" type="number" value="${S.cfg.gift}"></label></div>
@@ -527,6 +541,8 @@ home(){
  const sc=m=>m.p>0?((+m.full+ +m.health)/m.p*100).toFixed(1):'–';
  const best=S.menu.length?S.menu.reduce((b,m,i)=>+sc(m)>+sc(S.menu[b])?i:b,0):-1;
  return `<div class="card mcard">${mhead('bowl','晚餐價格偵探','看餐牌，選3個想吃的食物記下來。飽肚和健康程度各給 1–3 粒星。')}
+ ${S.setup.zone?`<div class="own">${ic('seal')}<span>本組指定區域：<b>${S.setup.zone}</b>。只可記錄<b>本區域</b>內餐廳或小食亭的食物。</span></div>`:''}
+ ${+S.setup.own?`<div class="own">${ic('bag')}<span>${allOwn()?'全組都自備晚餐，不用在園內買晚餐。仍然請你們到小食亭看看價目表，完成比較練習（不用付款）。':`本組有 <b>${S.setup.own}</b> 人自備晚餐，晚餐預算只計 <b>${eaters()}</b> 人：<b>${money(budget('dinner'))}</b>。`}</span></div>`:''}
  <div class="row"><label>食物名稱<input id="dN" placeholder="例如：燒味飯"></label><label>價錢 $<input id="dP" type="number" inputmode="decimal"></label>
  <label>飽肚 ★<select id="dF"><option>1</option><option selected>2</option><option>3</option></select></label>
  <label>健康 ★<select id="dH"><option>1</option><option selected>2</option><option>3</option></select></label></div>
@@ -617,10 +633,10 @@ info(){
  const PL=(a,mx)=>`<div class="card" style="display:grid;gap:12px">${a.map(([n,pr,s,i])=>`<div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center"><span>${ic(i)}</span><div><b>${esc(n)}</b> <span class="note">${esc(s)}</span><div class="bar" style="height:16px;margin-top:4px"><i style="width:${Math.min(100,pr/mx*100)}%;background:${pr>mx?'var(--bad)':'var(--sun)'}"></i></div></div><b class="hand" style="font-size:24px;color:var(--coral)">${money(pr)}</b></div>`).join('')}</div>`;
  const L=(a)=>a.map(r=>`<div class="card">${ic(r[3])}<div><h3 style="margin:0 0 2px">${esc(r[0])}</h3><span class="tag">${esc(r[1])}</span><p style="margin:6px 0 0;font-size:16px">${esc(r[2])}</p></div></div>`).join('');
  const T=[['d','用餐位置','seal'],['r','晚餐餐廳','bowl'],['s','手信商店','gift'],['pf','食物價錢','cup'],['pg','紀念品價錢','panda']],it=window.__it||'d';
- const body={d:`${say('晚餐時間 17:30 至 18:30。四至六年級自行購買晚餐，再到以下位置用餐。所有位置都不設留位，坐滿了就要轉往附近另一個位置。')}<div class="bars">${DINE.map(([z,l])=>`<div class="card"><h3 style="margin:0 0 10px;color:var(--deep)">${z} <span class="tag">共 ${l.reduce((a,b)=>a+b[1],0)} 個座位</span></h3>${l.map(([n,c])=>`<div class="item"><span>${esc(n)}</span><span class="tag y">${c} 位</span></div>`).join('')}</div>`).join('')}</div><p class="note">資料來源：海洋公園提供的用餐位置參考圖（2027年1月15日），如有更改以當日安排為準。</p>`,
- r:`<div class="ilist">${L(RESTS)}</div><p class="note">大部分餐廳接受現金、八達通和電子支付。</p>`,
+ const body={d:`${RULE()}${say('晚餐時間 17:30 至 18:30。四至六年級在指定區域購買晚餐後，到本區域的用餐位置進食。自備晚餐的同學也可以在這些位置進食。位置不設留位。')}<div class="bars">${DINE.map(([z,l])=>`<div class="card ${zCls(z)}"><h3 style="margin:0 0 10px;color:var(--deep)">${zTag(z)} <span class="tag">共 ${l.reduce((a,b)=>a+b[1],0)} 個座位</span></h3>${l.map(([n,c])=>`<div class="item"><span>${esc(n)}</span><span class="tag y">${c} 位</span></div>`).join('')}</div>`).join('')}</div><p class="note">資料來源：海洋公園提供的用餐位置參考圖（2027年1月15日），如有更改以當日安排為準。</p>`,
+ r:`${RULE()}${['海濱樂園','高峰樂園','各區'].map(z=>`<div class="zhead">${zTag(z)}</div><div class="ilist ${zCls(z)}">${L(RESTS.filter(r=>zoneOf(r[1])===z))}</div>`).join('')}<p class="note">大部分餐廳接受現金、八達通和電子支付。</p>`,
  s:`<div class="ilist">${L(SHOPS)}</div><p class="note">園內膠袋另外收費，記得自備環保袋。</p>`,
- pf:`${['灣景餐廳','冰極餐廳','爐炭燒','海龍王餐廳'].map(r=>`<h3 style="margin:18px 0 6px;color:var(--deep)">${esc(r)}</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${PNOTE[r].map(t=>`<span class="chip" style="background:#fff1bf;padding:4px 10px;border-radius:999px;font-size:14px">${esc(t)}</span>`).join('')}</div>${PL(PF.filter(x=>x[2]===r).map(x=>[x[0],x[1],'',x[4]]),300)}`).join('')}${say('官方餐牌的價錢還未計服務費！$200 的食物加一後要付多少？6 人到最低消費 $150 的餐廳，最少要付多少？')}<p class="note">資料來源：四間餐廳的官方餐牌（由海洋公園提供）。只列出部分菜式。旅行當晚的餐牌及價錢以餐廳公布為準。</p>`,
+ pf:`${RULE()}${[['灣景餐廳','高峰樂園'],['冰極餐廳','高峰樂園'],['爐炭燒','海濱樂園'],['海龍王餐廳','海濱樂園']].map(([r,z])=>`<div class="${zCls(z)}"><div class="zhead"><h3>${esc(r)}</h3>${zTag(z)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${PNOTE[r].map(t=>`<span class="chip" style="background:#fff1bf;padding:4px 10px;border-radius:999px;font-size:14px">${esc(t)}</span>`).join('')}</div>${PL(PF.filter(x=>x[2]===r).map(x=>[x[0],x[1],'',x[4]]),300)}</div>`).join('')}<div class="zhead"><h3>各區小食亭</h3><span class="zone">各區</span></div><div class="own">${ic('fries')}<span>小食亭的價錢<b>不會在這裏列出</b>。請同學到本區域的小食亭，<b>自己查看價目表</b>，再把食物和價錢記錄在「晚餐偵探」。</span></div>${say('官方餐牌的價錢還未計服務費！$200 的食物加一後要付多少？6 人到最低消費 $150 的餐廳，最少要付多少？')}<p class="note">資料來源：四間餐廳的官方餐牌（由海洋公園提供）。只列出部分菜式。旅行當晚的餐牌及價錢以餐廳公布為準。</p>`,
  pg:`${PL(PG.map(x=>[x[0],x[1],'',x[2]]),300)}${say('想一想：$300 的毛毯，等於多少個 $75 的小毛公仔？貴的東西一定最值得買嗎？')}<p class="note">價錢來自海洋公園網上商店（eshop.oceanpark.com.hk，2026年12月）。園內商店的貨品及價錢可能不同，以店內標價為準。</p>`}[it];
  return `<div class="itabs">${T.map(([k,l,i])=>`<button data-it="${k}" aria-pressed="${it===k}" style="display:flex;gap:8px;align-items:center"><span style="width:30px;display:inline-block">${ic(i)}</span>${l}</button>`).join('')}</div>${body}`;
 }
@@ -674,7 +690,7 @@ document.addEventListener('click',e=>{
  if(id==='qNext'||id==='qSkip'){qsel=null;S.qi++;save();render();return}
  if(id==='qPrev'){qsel=null;S.qi=Math.max(0,S.qi-1);save();render();return}
  if(id==='qRe'){S.qi=0;save();render();return}
- if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));save();go('home');confetti()}
+ if(id==='sSave'){S.setup.group=$('sGroup').value.trim();S.setup.cls=$('sCls').value;S.setup.members=Math.max(1,Math.min(10,+$('sMem').value||1));S.setup.own=Math.max(0,Math.min(S.setup.members,+$('sOwn').value||0));S.setup.zone=$('sZone').value;save();go('home');confetti()}
  if(id==='tSave'||id==='tReset'){if($('tPin').value!=='2027'){$('tMsg').innerHTML='<div class="fb no">密碼不正確</div>';return}
   if(id==='tSave'){S.cfg.dinner=+$('tD').value||0;S.cfg.gift=+$('tG').value||0;S.cfg.free=$('tFree').checked;S.cfg.form=$('tForm').value.trim();save();render()}
   else if(t.dataset.sure){S=structuredClone(DEF);save();render()}else{t.dataset.sure=1;t.textContent='再按一次確認清除'}}
