@@ -70,7 +70,8 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:16px;height:100%}
 .lv{transform-box:fill-box;transform-origin:center}.stars{transform-box:fill-box;transform-origin:center}
 @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
-.cin{animation:cardIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.cin{animation:cardIn .65s cubic-bezier(.2,.9,.3,1.2) both}
+.zoomfl{position:fixed;inset:0;z-index:70;pointer-events:none;background:radial-gradient(circle,#fff 0,#e3f6ff 60%,#bdefff 100%);opacity:0}
 .bar i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .coinfly{position:fixed;z-index:60;font-size:28px;pointer-events:none}
 .home .mapbox{min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:linear-gradient(#7fd3ff,#2a9df4)}
@@ -709,7 +710,7 @@ function summary(){
  r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；合作：${r.team||'未答'}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；「${r.text}」`:'反思：未完成'].join('\n');
 }
 function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';const changed=window.__lv!==S.view;window.__lv=S.view;v.innerHTML=(V[S.view]||V.home)();
- doneBar();if(changed){$('main').scrollTop=0;let k=0;v.querySelectorAll('.card').forEach(c=>{if(!c.parentElement.closest('.card')){c.classList.add('cin');c.style.animationDelay=Math.min(k++,8)*70+'ms'}})}
+ doneBar();if(changed){$('main').scrollTop=0;let k=0;v.querySelectorAll('.card').forEach(c=>{if(!c.parentElement.closest('.card')){c.classList.add('cin');c.style.animationDelay=Math.min(k++,8)*110+'ms'}})}
  animWallet();if(S.view==='home')animMap()}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animWallet(){window.__wl=window.__wl||{};document.querySelectorAll('[data-wk]').forEach(el=>{const k=el.dataset.wk,to=+el.dataset.to,from=k in window.__wl?window.__wl[k]:to;const bar=el.closest('.bud').querySelector('.bar i');
@@ -721,7 +722,7 @@ function animWallet(){window.__wl=window.__wl||{};document.querySelectorAll('[da
 function animMap(){const svg=document.querySelector('.mapbox svg');if(!svg)return;const done=MIS.map(m=>m[4]());let cur=MIS.findIndex((m,i)=>unlocked(i)&&!done[i]);if(cur<0)cur=LV.length-1;
  const prev=S.seenCur;if(prev==null||prev===cur||RM){S.seenCur=cur;save();return}
  S.seenCur=cur;save();if(cur<prev)return;
- const hz=$('hz'),hp=$('hzp');hp.setAttribute('d',crPath(LV.slice(prev,cur+1)));const L=hp.getTotalLength(),D=900+700*(cur-prev),t0=performance.now();hz.classList.remove('hop');
+ const hz=$('hz'),hp=$('hzp');hp.setAttribute('d',crPath(LV.slice(prev,cur+1)));const L=hp.getTotalLength(),D=1500+900*(cur-prev),t0=performance.now();hz.classList.remove('hop');
  const st=svg.querySelector(`.lv[data-n="${prev}"] .stars`);if(st)st.animate([{transform:'translateY(-60px) scale(.2)',opacity:0},{transform:'translateY(6px) scale(1.15)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:700,easing:'ease-out'});
  sfx('ok');
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,pt=hp.getPointAtLength(L*e),b=Math.abs(Math.sin(p*Math.PI*(3+2*(cur-prev))))*22;hz.setAttribute('x',pt.x-182);hz.setAttribute('y',pt.y-143-b);
@@ -747,7 +748,11 @@ document.addEventListener('click',e=>{
  const up=e.target.closest('#up');if(up){S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();setTimeout(render,300);return}
  const t=e.target.closest('button,[data-go],[data-lock]');if(!t)return;sfx('tap');
  const d=t.dataset;
- if(d.go){if(t.classList.contains('lv')&&!RM){const mb=document.querySelector('.mapbox'),r=mb.getBoundingClientRect(),gr=t.getBoundingClientRect();mb.style.transformOrigin=`${gr.left+gr.width/2-r.left}px ${gr.top+gr.height/2-r.top}px`;sfx('pick');mb.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.6)',opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).onfinish=()=>go(d.go);return}go(d.go);return}
+ if(d.go){if(t.classList.contains('lv')&&!RM){if(window.__zoom)return;window.__zoom=1;const box=document.querySelector('.mapbox'),mb=box.querySelector('svg'),r=mb.getBoundingClientRect(),gr=t.getBoundingClientRect();box.style.overflow='hidden';mb.style.transformOrigin=`${gr.left+gr.width/2-r.left}px ${gr.top+gr.height/2-r.top}px`;sfx('pick');
+  t.animate([{transform:'scale(1)'},{transform:'scale(1.25)',offset:.5},{transform:'scale(1.15)'}],{duration:450,easing:'ease-out',fill:'forwards'});
+  const svg=mb,n=+t.dataset.n,[cx,cy]=LV[n];for(let k=0;k<2;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',95);c.setAttribute('fill','none');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','12');c.style.transformBox='fill-box';c.style.transformOrigin='center';svg.appendChild(c);c.animate([{transform:'scale(.7)',opacity:1},{transform:'scale(2.2)',opacity:0}],{duration:800,delay:k*220,easing:'ease-out',fill:'forwards'})}
+  const fl=document.createElement('div');fl.className='zoomfl';document.body.appendChild(fl);
+  setTimeout(()=>{sfx('ok');mb.animate([{transform:'scale(1)',filter:'blur(0)'},{transform:'scale(3.2)',filter:'blur(2px)'}],{duration:850,easing:'cubic-bezier(.6,0,.4,1)',fill:'forwards'});fl.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:850,fill:'forwards'}).onfinish=()=>{window.__zoom=0;go(d.go);fl.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>fl.remove()}},450);return}go(d.go);return}
  if(d.it){window.__it=d.it;render();return}
  if(d.lock!=null){const i=+d.lock;let j=0;while(j<i&&MIS[j][4]())j++;document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="lModal"><div class="mbox pop" style="max-width:520px;text-align:center"><div style="width:90px;margin:0 auto">${A.lock?`<svg viewBox="0 0 100 100">${A.lock()}</svg>`:''}</div><h2 class="hand" style="margin:8px 0;color:var(--deep);font-size:30px">第 ${i+1} 關未解鎖</h2><p style="font-size:19px;margin:0 0 16px">請先完成第 ${j+1} 關「${MIS[j][2]}」，才可以進入第 ${i+1} 關「${MIS[i][2]}」。</p><div class="row"><button class="ghost" id="lClose">知道了</button><button class="pri" id="lGo" data-to="m-${MIS[j][0]}">前往第 ${j+1} 關 ➜</button></div></div></div>`);return}
  if(t.id==='lClose'||t.id==='lGo'){const m=$('lModal');if(m)m.remove();if(t.id==='lGo')go(t.dataset.to);return}
