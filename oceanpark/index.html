@@ -61,7 +61,7 @@ nav.tabbar button[aria-current=true]{background:#e3f4ff;color:var(--deep)}
 <header class="top">
  <img src="logo.png" alt="英華小學校徽" class="tlogo">
  <div class="ttl"><b>華仔理財探險隊</b><span>英華小學 · 求之不得 26/27 旅行日 · 海洋公園</span></div>
- <span class="save ok" id="saveChip">✓ 自動儲存</span><span class="chip" id="grpChip">未登記小組</span>
+ <span class="save ok" id="saveChip">✓ 自動儲存</span><span class="chip" id="grpChip">未登記小組</span><button class="chip tgear" id="tGo" aria-label="老師設定及清除記錄">⚙ 老師</button>
 </header>
 
 <style>
@@ -149,7 +149,7 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .dim{opacity:.42;filter:grayscale(.6)}.mine{outline:4px solid var(--mint);outline-offset:2px}
 .zone{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;background:#d8f7ee;color:#0d7a5f}.zone.no{background:#eee;color:#888}
 .own{display:flex;gap:12px;align-items:center;background:#eefaf6;border-radius:18px;padding:12px 16px;margin:10px 0}.own>:first-child{width:52px!important;height:52px!important;max-width:52px;flex:none}.own>span:last-child{flex:1;font-size:17px;line-height:1.55}
-.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
+.tgear{cursor:pointer;border:0;font:inherit;font-weight:900;background:#fff;color:var(--deep);box-shadow:0 4px 0 #d6ecf7}.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
 .fb{padding:14px 18px;border-radius:20px;font-weight:900;margin-top:10px}
 .fb.ok{background:#d8f7ee;color:#137a56}.fb.no{background:#ffe3e3;color:#c23d3d}
 .dish{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
@@ -516,8 +516,7 @@ home(){
  ${say(msg)}<div id="lockMsg"></div>
  ${(()=>{const ci=MIS.findIndex((m,i)=>unlocked(i)&&!m[4]());return ci>0&&S.setup.group?roleRow(ci).replace('本關崗位','第 '+(ci+1)+' 關崗位'):''})()}
  <div class="card"><b class="hand" style="font-size:20px">闖關進度 ${n} / ${MIS.length}</b><div class="prog" style="margin-top:8px">${MIS.map(m=>`<i class="${m[4]()?'d':''}"></i>`).join('')}</div></div>
- <div class="card">${bars()}</div>
- <button class="ghost" id="tGo" style="width:100%">⚙ 老師設定 · 清除記錄</button></div></div>`;
+ <div class="card">${bars()}</div></div></div>`;
 },
 'm-setup'(){
  const cls=[4,5,6].flatMap(g=>'ABCDE'.split('').map(c=>g+c));
