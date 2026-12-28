@@ -464,7 +464,7 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+(Math.round(n*10)/10).toLocaleString('en-HK');
 const grade=()=>+S.setup.cls[0]||4;
 const eaters=()=>Math.max(0,(+S.setup.members||1)-(+S.setup.own||0));
-const APPV='2026-12-28 07:40';
+const APPV='2026-12-28 07:55';
 const BUDGET={dinner:200,gift:100}; /* 全部組別統一：每人晚餐 $200、每人手信 $100 */
 const budget=t=>(BUDGET[t]||0)*(t==='dinner'?eaters():(+S.setup.members||1));
 const allOwn=()=>eaters()===0;
@@ -486,8 +486,8 @@ function badges(){
 function virtues(){
  const b=badges(),r=S.reflect||{};
  return [['仁愛','heart',[[r.team==='合作融洽，沒有爭吵','與組員合作融洽，沒有爭吵'],[[].concat(r.use||[]).includes('捐給保育基金／慈善機構'),'反思時選擇把剩餘的錢捐出']]],
- ['智慧','octo',[[b[0],'比較2個晚餐選擇或2件手信'],[b[1],'自己正確計算找贖'],[S.plan!=null,'訂立儲蓄目標']]],
- ['節制','piggy',[[S.checks.every(Boolean)&&!!S.calm,'完成「購物前三問」'],[b[2],'晚餐和手信都沒有超支'],[b[3],'剩餘金額達到儲蓄目標']]],
+ ['智慧','octo',[[b[0],'「格價達人」比較2個晚餐選擇或2件手信'],[b[1],'「找贖神算」自己正確計算找贖'],[S.plan!=null,'訂立儲蓄目標']]],
+ ['節制','piggy',[[S.checks.every(Boolean)&&!!S.calm,'完成「購物前三問」'],[b[2],'「精明消費者」晚餐和手信都沒有超支'],[b[3],'「儲蓄之星」剩餘金額達到儲蓄目標']]],
  ['公義','receipt',[[S.rc.every(Boolean),'完成「收據三檢查」'],[!!S.reflect,'誠實完成回程反思']]]].map(([n,i,c])=>({n,i,c,v:c.filter(x=>x[0]).length*10,m:c.length}));
 }
 function points(){
@@ -556,7 +556,7 @@ function header(){
 const back=`<button class="ghost back" data-go="home">← 返回地圖</button>`;
 const ROLES=[['讀題員','讀出任務和題目'],['計算員','負責計算價錢'],['記錄員','操作 iPad 輸入'],['檢查員','檢查預算和收據']];
 const members=()=>{const n=String(S.setup.names||'').split(/[,，、\s]+/).filter(Boolean);const m=+S.setup.members||6;return Array.from({length:m},(_,i)=>n[i]||('組員'+(i+1)))};
-const REWARDS=()=>`<div class="goals" style="border:0;background:none;padding:0"><b class="hand">任務徽章：完成以下任務就可以得到</b><div class="rwgrid">${BADGES.map(x=>`<div class="rwi">${ic(x[0])}<span><b>${x[1]}</b><br>${x[2]}</span></div>`).join('')}</div><b class="hand" style="display:block;margin-top:14px">獎勵計劃：每做到一項加 10 分</b><div class="rwgrid">${virtues().map(v=>`<div class="rwv"><b>${ic(v.i)}${v.n}</b><ul>${v.c.map(c=>`<li>${c[1]}</li>`).join('')}</ul></div>`).join('')}</div><p class="note" style="margin:10px 0 0">記住：仁愛分要靠全組合作融洽、不爭吵；反思時也可以想想剩下的錢怎樣幫助別人。</p></div>`;
+const REWARDS=()=>`<div class="goals" style="border:0;background:none;padding:0"><b class="hand">獎勵計劃：每做到一項加 10 分</b><div class="rwgrid">${virtues().map(v=>`<div class="rwv"><b>${ic(v.i)}${v.n}</b><ul>${v.c.map(c=>`<li>${c[1]}</li>`).join('')}</ul></div>`).join('')}</div><p class="note" style="margin:10px 0 0">記住：仁愛分要靠全組合作融洽、不爭吵；反思時也可以想想剩下的錢怎樣幫助別人。</p></div>`;
 const GOALS=()=>`<img src="img/sign/tripday.jpg" alt="26-27 旅行日" class="gsign"><div class="goals" style="border:0;background:none;padding:0"><b class="hand">本次活動的學習目標</b><ol>
  <li>${ic('think')}<span>分辨「需要」與「想要」，作出明智的消費決定。</span></li>
  <li>${ic('piggy')}<span>為晚餐和手信訂立財務預算，學會「先儲蓄，後消費」。</span></li>
@@ -585,7 +585,7 @@ const RC=()=>`<div class="card rcopy"><button class="${uploadUrl()?'ghost':'pri'
 const V={
 home(){
  const n=MIS.filter(m=>m[4]()).length;
- const msg=n===0?'一起出發！跟着地圖逐關完成任務，賺取徽章！':n===MIS.length?'全部完成！你們是精明小達人！':`做得好！已完成 ${n} 關，還有 ${MIS.length-n} 關。每次用錢前，記得先想清楚！`;
+ const msg=n===0?'一起出發！跟着地圖逐關完成任務，賺取獎勵分！':n===MIS.length?'全部完成！你們是精明小達人！':`做得好！已完成 ${n} 關，還有 ${MIS.length-n} 關。每次用錢前，記得先想清楚！`;
  return `<div class="home"><div class="card mapbox">${mapSVG()}</div><div class="side">
  ${say(msg)}<div id="lockMsg"></div>
  <div class="team">${ic('dolphin')}<div><b>合作學習</b><p>每一關都要全組一起討論，輪流讀題、計算、記錄和檢查，聽完每個人的意見才作決定。</p></div></div>
@@ -719,7 +719,6 @@ result(){
  <div class="card rhero2"><img src="huazai-half.png" alt="華仔" class="rmas2 bob">
   <div class="rtop"><p class="muted" style="margin:0">${esc(S.setup.cls)} · ${esc(S.setup.group||'未登記小組')} 的成果</p><h2 class="hand" style="margin:2px 0 8px;font-size:34px;color:var(--deep)">完成 ${n} / ${MIS.length} 關</h2><div class="prog">${MIS.map(m=>`<i class="${m[4]()?'d':''}"></i>`).join('')}</div></div>
   <div class="rstat2">${stat('已用',money(used),'var(--ink)','bag')}${stat('剩餘',money(left),left<0?'var(--bad)':'var(--ok)','coin')}${stat('儲蓄目標',S.plan!=null?money(S.plan):'未定','var(--coral)','piggy')}</div></div>
- <div class="card"><h3 class="rh">徽章 <span class="tag y">${got} / ${BADGES.length}</span></h3><div class="rbad2">${BADGES.map((x,i)=>`<div class="rb ${b[i]?'on':''}"><span>${ic(x[0])}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}</div></div>
  <div class="card"><h3 class="rh">學校獎勵計劃 <span class="note">每完成一項加 10 分，最終分數由老師決定</span></h3><div class="rvir2">${vs.map(x=>`<div class="rv2 ${x.v?'on':''}"><div class="rvh"><span>${ic(x.i)}</span><b>${x.n}</b><em>+${x.v}</em></div><ul>${x.c.map(([ok,t])=>`<li class="${ok?'y':''}">${ok?'✓':'○'} ${t}</li>`).join('')}</ul></div>`).join('')}</div></div>
  ${n===MIS.length?`<div class="card signc"><img src="img/sign/yeah.jpg" alt="Yeah"><div class="sgt"><h2 class="hand" style="margin:0;color:#fff;font-size:32px">全部完成！</h2><p style="margin:6px 0 12px;color:#dfe9ff">做得好！請按下面的按鈕，把成果交給老師。</p>${uploadUrl()?`<button class="pri ${S.uploaded?'':'blink'}" id="upNow" style="font-size:20px;min-height:60px;padding:0 30px">${S.uploaded?'再提交一次':'📤 提交成果給老師'}</button><p class="note" id="upMsg" style="margin:8px 0 0;color:#dfe9ff">${S.uploaded?'<b style="color:#7dffc4">✓ 已於 '+esc(S.uploaded)+' 提交成果。</b>':'按一下就會直接把成果交給老師。'}</p>`:''}</div></div>`:`<div class="card lockc">${ic('lock')}<div><b class="hand" style="font-size:22px;color:var(--deep)">提交成果</b><p style="margin:4px 0 0">完成全部 ${MIS.length} 關後，就可以把成果交給老師（還差 ${MIS.length-n} 關）。</p></div></div>`}
  ${n===MIS.length?RC():''}
@@ -744,7 +743,7 @@ function summary(){
  `儲蓄目標：${S.plan!=null?money(S.plan):'未定'}；實際剩餘：${money(budget('dinner')+budget('gift')-spent('dinner')-spent('gift'))}`,
  `手信比較：${S.gcmp.length} 件${S.gpick!=null&&S.gcmp[S.gpick]?'，選了 '+S.gcmp[S.gpick].n:''}；找贖：${S.change&&S.change.ok?'正確':'未完成'}；收據檢查：${S.rc.filter(Boolean).length}/3`,
  `問答：答對 ${Object.values(S.quiz).filter(Boolean).length}/${Object.keys(S.quiz).length}`,
- `徽章：${BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無'}`,
+ `稱號：${BADGES.filter((x,i)=>b[i]).map(x=>x[1]).join('、')||'暫無'}`,
  `獎勵計劃建議：${virtues().map(x=>x.n+' +'+x.v).join('；')}`,
  r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；合作：${r.team||'未答'}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；「${r.text}」`:'反思：未完成'].join('\n');
 }
@@ -816,7 +815,7 @@ document.addEventListener('click',e=>{
  if(id==='rstOpen'){const d=$('tBox');d.open=true;d.scrollIntoView({behavior:'smooth'});$('tPin').focus();$('tMsg').innerHTML='<div class="fb ok">請輸入老師密碼，再按「清除全部記錄」兩次。</div>';return}
  if(id==='sSave'){liveSetup();const s=S.setup;document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="cfModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px"><b class="hand" style="font-size:26px;color:var(--deep)">請再檢查一次：資料正確嗎？</b><p class="note" style="margin:6px 0 0">出發後如要修改，可能要請老師清除記錄，重新開始。</p><ul class="cfl"><li><span>小組名稱</span><b>${esc(s.group)||'（未填寫）'}</b></li><li><span>班別</span><b>${esc(s.cls)}</b></li><li><span>組員人數</span><b>${s.members} 人</b></li><li><span>自備晚餐人數</span><b>${+s.own||0} 人</b></li><li><span>晚餐預算</span><b>${money(budget('dinner'))}</b></li><li><span>手信預算</span><b>${money(budget('gift'))}</b></li></ul>${s.group?'':'<p style="color:var(--bad);font-weight:900;margin:0 0 10px">請先填寫小組名稱。</p>'}<div class="row"><button class="ghost" id="cfNo">取消，返回修改</button><button class="pri" id="cfOk" ${s.group?'':'disabled'}>確定，出發！</button></div></div></div>`);return}
  if(id==='cfNo'){const m=$('cfModal');if(m)m.remove();return}
- if(id==='cfOk'){const m=$('cfModal');if(m)m.remove();save();document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri blink" id="gNext" style="width:100%;margin-top:14px">明白了，看看任務徽章 ➜</button></div></div>`);return}
+ if(id==='cfOk'){const m=$('cfModal');if(m)m.remove();save();document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri blink" id="gNext" style="width:100%;margin-top:14px">明白了，看看獎勵計劃 ➜</button></div></div>`);return}
  if(id==='gNext'){const m=$('gModal');if(m)m.remove();document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop">${REWARDS()}<button class="pri blink" id="gGo" style="width:100%;margin-top:14px">明白了，開始任務！</button></div></div>`);return}
  if(t.id==='updBar'){save();location.replace(location.pathname+'?v='+Date.now());return}
  if(t.id==='gShow'){document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="gModal"><div class="mbox pop"><img src="huazai-half.png" alt="華仔" class="bob" style="width:80px;float:right;margin-left:12px">${GOALS()}<button class="pri" id="gClose" style="width:100%;margin-top:14px">關閉</button></div></div>`);return}
