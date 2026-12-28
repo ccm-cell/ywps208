@@ -68,6 +68,11 @@ nav.tabbar button[aria-current=true]{background:#e3f4ff;color:var(--deep)}
 main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 0 20px;scroll-padding-top:16px}
 .wrap{max-width:1180px}
 .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:16px;height:100%}
+.lv{transform-box:fill-box;transform-origin:center}.stars{transform-box:fill-box;transform-origin:center}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.cin{animation:cardIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.bar i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.coinfly{position:fixed;z-index:60;font-size:28px;pointer-events:none}
 .home .mapbox{min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:linear-gradient(#7fd3ff,#2a9df4)}
 .home .mapbox svg{width:100%;height:100%;max-height:100%}
 .home .side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
@@ -471,7 +476,7 @@ function mapSVG(){
  const wav=(x,y)=>`<path d="M${x} ${y} q12-10 24 0 t24 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>`;
  const node=(m,i)=>{const [x,y]=LV[i],d=done[i],u=unlocked(i),c=i===cur;
   const fill=d?'url(#gY)':c?'url(#gC)':u?'url(#gB)':'#c3ccd6';
-  return `<g class="lv" ${u?`data-go="m-${m[0]}"`:`data-lock="${i}"`} role="button" tabindex="0" aria-label="第${i+1}關 ${m[2]}${d?' 已完成':u?'':' 未解鎖'}" style="cursor:pointer"><g transform="translate(${x} ${y}) scale(1.3) translate(${-x} ${-y})">
+  return `<g class="lv" data-n="${i}" ${u?`data-go="m-${m[0]}"`:`data-lock="${i}"`} role="button" tabindex="0" aria-label="第${i+1}關 ${m[2]}${d?' 已完成':u?'':' 未解鎖'}" style="cursor:pointer"><g transform="translate(${x} ${y}) scale(1.3) translate(${-x} ${-y})">
   ${c?`<circle cx="${x}" cy="${y}" r="78" fill="#ff7f61" opacity=".35" class="pulse"/>`:''}
   <ellipse cx="${x}" cy="${y+56}" rx="58" ry="12" fill="#0b2536" opacity=".15"/>
   <circle cx="${x}" cy="${y+6}" r="64" fill="${d?'#d89b00':c?'#c94a2e':u?'#1f6fb8':'#98a3ae'}"/>
@@ -480,10 +485,10 @@ function mapSVG(){
   <circle cx="${x+46}" cy="${y-46}" r="24" fill="${d?'#22b07d':u?'#ff7f61':'#7b8794'}" stroke="#fff" stroke-width="4"/>
   <text x="${x+46}" y="${y-38}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Noto Sans TC,sans-serif">${i+1}</text>
   ${!u?`<g transform="translate(${x-20} ${y+4}) scale(.42)">${A.lock()}</g>`:''}
-  ${d?`<g transform="translate(${x-60} ${y-112})">${[0,1,2].map(k=>`<g transform="translate(${k*40} ${k===1?-8:0}) scale(.4)">${A.star()}</g>`).join('')}</g>`:''}
+  ${d?`<g class="stars"><g transform="translate(${x-60} ${y-112})">${[0,1,2].map(k=>`<g transform="translate(${k*40} ${k===1?-8:0}) scale(.4)">${A.star()}</g>`).join('')}</g></g>`:''}
   <rect x="${x-80}" y="${y+76}" width="160" height="40" rx="20" fill="#fff" stroke="${d?'#22b07d':c?'#ff7f61':'#d6ecf7'}" stroke-width="4"/>
   <text x="${x}" y="${y+104}" text-anchor="middle" font-size="22" font-weight="900" fill="${u?'#173b57':'#8a97a3'}" font-family="LXGW WenKai TC,Noto Sans TC,sans-serif">${m[2]}</text>
-  ${c?`<image href="huazai.png" x="${x-140}" y="${y-110}" width="62" height="150" class="hop"/>`:''}</g>
+</g>
   </g>`};
  const all=crPath(LV),dn=lastDone>=0?crPath(LV.slice(0,lastDone+2>LV.length?LV.length:lastDone+2)):'';
  return `<svg viewBox="0 0 1000 1220" role="img" aria-label="七關闖關地圖" style="width:100%;height:auto;display:block;border-radius:34px">
@@ -497,7 +502,7 @@ function mapSVG(){
  <path d="${all}" stroke="#fff" stroke-width="14" fill="none" stroke-dasharray="4 26" stroke-linecap="round" opacity=".95"/>
  ${dn?`<path d="${dn}" stroke="#ffd54f" stroke-width="16" fill="none" stroke-linecap="round" opacity=".95"/>`:''}
  ${MIS.map(node).join('')}
- <g transform="translate(620 1170)"><rect x="-90" y="-30" width="180" height="56" rx="18" fill="${done.every(Boolean)?'url(#gY)':'#fff'}" stroke="#a0784a" stroke-width="5"/><text x="0" y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#7a4b12" font-family="LXGW WenKai TC,Noto Sans TC,sans-serif">寶藏終點</text></g>
+ ${(()=>{const k=cur>=0?cur:LV.length-1,[x,y]=LV[k];return `<path id="hzp" d="" fill="none" stroke="none"/><image id="hz" href="huazai.png" x="${x-182}" y="${y-143}" width="81" height="195" class="hop"/>`})()}<g transform="translate(620 1170)"><rect x="-90" y="-30" width="180" height="56" rx="18" fill="${done.every(Boolean)?'url(#gY)':'#fff'}" stroke="#a0784a" stroke-width="5"/><text x="0" y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#7a4b12" font-family="LXGW WenKai TC,Noto Sans TC,sans-serif">寶藏終點</text></g>
  </svg>`;
 }
 
@@ -525,7 +530,7 @@ const MTH={plan:[6,3],dinner:[4],change:[5,4],three:[0],compare:[4,5],buy:[6,4],
 const mhead=(icon,t,sub)=>{const th=MTH[S.view.slice(2)]||[];const mi=MIS.findIndex(m=>'m-'+m[0]===S.view);return `<div class="mhead">${back}<div class="bob">${ic(icon)}</div><div><h2>${t}</h2><p class="muted" style="margin:6px 0 0">${sub}</p>${th.length?`<div style="margin-top:8px">${th.map(i=>`<span class="tag g">智理財：${TH[i]}</span> `).join('')}</div>`:''}</div></div>${mi>0?TEAM:''}`};
 function bars(){
  return `<div class="bars">${['dinner','gift'].map(t=>{const b=budget(t),s=spent(t),pc=b?Math.min(100,s/b*100):0;
- return `<div class="bud">${ic(t==='dinner'?'bowl':'gift')}<div style="flex:1"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b class="hand" style="font-size:20px">${t==='dinner'?'晚餐':'手信'}錢包</b><span>剩 <b style="color:${s>b?'var(--bad)':'var(--ok)'}">${money(b-s)}</b> / ${money(b)}</span></div><div class="bar"><i class="${s>b?'over':''}" style="width:${pc}%"></i></div></div></div>`}).join('')}</div>`;
+ return `<div class="bud">${ic(t==='dinner'?'bowl':'gift')}<div style="flex:1"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b class="hand" style="font-size:20px">${t==='dinner'?'晚餐':'手信'}錢包</b><span>剩 <b data-wk="${t}" data-to="${b-s}" style="color:${s>b?'var(--bad)':'var(--ok)'}">${money(b-s)}</b> / ${money(b)}</span></div><div class="bar"><i class="${s>b?'over':''}" data-w="${pc}" style="width:${pc}%"></i></div></div></div>`}).join('')}</div>`;
 }
 let AC=null;
 function sfx(k){if(S.cfg&&S.cfg.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
@@ -702,8 +707,26 @@ function summary(){
  `獎勵計劃建議：${virtues().map(x=>x.n+' +'+x.v).join('；')}`,
  r?`反思：滿意 ${r.sat}/5；後悔：${r.reg}；合作：${r.team||'未答'}；剩錢：${[].concat(r.use||[]).join('、')||'未選'}；「${r.text}」`:'反思：未完成'].join('\n');
 }
-function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';v.innerHTML=(V[S.view]||V.home)();
- doneBar();$('main').scrollTop=0}
+function render(){header();const v=$('view');v.style.height=S.view==='home'?'100%':'';const changed=window.__lv!==S.view;window.__lv=S.view;v.innerHTML=(V[S.view]||V.home)();
+ doneBar();if(changed){$('main').scrollTop=0;let k=0;v.querySelectorAll('.card').forEach(c=>{if(!c.parentElement.closest('.card')){c.classList.add('cin');c.style.animationDelay=Math.min(k++,8)*70+'ms'}})}
+ animWallet();if(S.view==='home')animMap()}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animWallet(){window.__wl=window.__wl||{};document.querySelectorAll('[data-wk]').forEach(el=>{const k=el.dataset.wk,to=+el.dataset.to,from=k in window.__wl?window.__wl[k]:to;const bar=el.closest('.bud').querySelector('.bar i');
+ if(bar){const tw=bar.dataset.w;bar.style.width=(bar.dataset.pw||tw)+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=tw+'%'}))}
+ if(from!==to&&!RM){const t0=performance.now(),D=900;const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);el.textContent=money(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(step)};el.textContent=money(from);requestAnimationFrame(step);
+  if(to<from){const ico=el.closest('.bud').firstElementChild.getBoundingClientRect();for(let i=0;i<5;i++){const c=document.createElement('span');c.className='coinfly';c.textContent='🪙';c.style.left=(ico.left+ico.width/2-14)+'px';c.style.top=(ico.top+ico.height/3)+'px';document.body.appendChild(c);
+   const dx=(Math.random()-.5)*160,dy=-90-Math.random()*90;c.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:`translate(${dx*.5}px,${dy}px) scale(1.1)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy+70}px) scale(.8)`,opacity:0}],{duration:1000+i*90,delay:i*70,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>c.remove()}}}
+ window.__wl[k]=to;if(bar)bar.dataset.pw=bar.dataset.w})}
+function animMap(){const svg=document.querySelector('.mapbox svg');if(!svg)return;const done=MIS.map(m=>m[4]());let cur=MIS.findIndex((m,i)=>unlocked(i)&&!done[i]);if(cur<0)cur=LV.length-1;
+ const prev=S.seenCur;if(prev==null||prev===cur||RM){S.seenCur=cur;save();return}
+ S.seenCur=cur;save();if(cur<prev)return;
+ const hz=$('hz'),hp=$('hzp');hp.setAttribute('d',crPath(LV.slice(prev,cur+1)));const L=hp.getTotalLength(),D=900+700*(cur-prev),t0=performance.now();hz.classList.remove('hop');
+ const st=svg.querySelector(`.lv[data-n="${prev}"] .stars`);if(st)st.animate([{transform:'translateY(-60px) scale(.2)',opacity:0},{transform:'translateY(6px) scale(1.15)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:700,easing:'ease-out'});
+ sfx('ok');
+ const step=n=>{const p=Math.min(1,(n-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,pt=hp.getPointAtLength(L*e),b=Math.abs(Math.sin(p*Math.PI*(3+2*(cur-prev))))*22;hz.setAttribute('x',pt.x-182);hz.setAttribute('y',pt.y-143-b);
+  if(p<1)requestAnimationFrame(step);else{hz.classList.add('hop');const g=svg.querySelector(`.lv[data-n="${cur}"]`);if(g){g.animate([{transform:'scale(1)'},{transform:'scale(.9) rotate(-6deg)',offset:.2},{transform:'scale(.9) rotate(6deg)',offset:.35},{transform:'scale(1.22)',offset:.65},{transform:'scale(1)'}],{duration:800,easing:'ease-out'});
+   const [x,y]=LV[cur],r=document.createElementNS('http://www.w3.org/2000/svg','circle');r.setAttribute('cx',x);r.setAttribute('cy',y);r.setAttribute('r',90);r.setAttribute('fill','none');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','10');r.style.transformBox='fill-box';r.style.transformOrigin='center';svg.appendChild(r);r.animate([{transform:'scale(.6)',opacity:1},{transform:'scale(1.8)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>r.remove();sfx('pick')}}};
+ requestAnimationFrame(step)}
 function doneBar(){const v=$('view');if(v.querySelector('.donebar'))return;const mi=MIS.findIndex(m=>'m-'+m[0]===S.view);
  if(mi>=0&&MIS[mi][4]()){const nx=MIS.findIndex((m,i)=>i>mi&&!m[4]());v.insertAdjacentHTML('beforeend',`<div class="donebar pop"><span>✓ 第 ${mi+1} 關完成！${nx>=0?'下一關：'+MIS[nx][2]:'全部完成！'}</span><button class="pri" data-go="home">返回地圖 ➜</button></div>`)}}
 let bt='dinner',timer=null,qsel=null;
@@ -723,7 +746,7 @@ document.addEventListener('click',e=>{
  const up=e.target.closest('#up');if(up){S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();setTimeout(render,300);return}
  const t=e.target.closest('button,[data-go],[data-lock]');if(!t)return;sfx('tap');
  const d=t.dataset;
- if(d.go){go(d.go);return}
+ if(d.go){if(t.classList.contains('lv')&&!RM){const mb=document.querySelector('.mapbox'),r=mb.getBoundingClientRect(),gr=t.getBoundingClientRect();mb.style.transformOrigin=`${gr.left+gr.width/2-r.left}px ${gr.top+gr.height/2-r.top}px`;sfx('pick');mb.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.6)',opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).onfinish=()=>go(d.go);return}go(d.go);return}
  if(d.it){window.__it=d.it;render();return}
  if(d.lock!=null){const i=+d.lock;let j=0;while(j<i&&MIS[j][4]())j++;document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="lModal"><div class="mbox pop" style="max-width:520px;text-align:center"><div style="width:90px;margin:0 auto">${A.lock?`<svg viewBox="0 0 100 100">${A.lock()}</svg>`:''}</div><h2 class="hand" style="margin:8px 0;color:var(--deep);font-size:30px">第 ${i+1} 關未解鎖</h2><p style="font-size:19px;margin:0 0 16px">請先完成第 ${j+1} 關「${MIS[j][2]}」，才可以進入第 ${i+1} 關「${MIS[i][2]}」。</p><div class="row"><button class="ghost" id="lClose">知道了</button><button class="pri" id="lGo" data-to="m-${MIS[j][0]}">前往第 ${j+1} 關 ➜</button></div></div></div>`);return}
  if(t.id==='lClose'||t.id==='lGo'){const m=$('lModal');if(m)m.remove();if(t.id==='lGo')go(t.dataset.to);return}
