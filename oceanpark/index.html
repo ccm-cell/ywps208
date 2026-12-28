@@ -149,7 +149,7 @@ main{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touc
 .dim{opacity:.42;filter:grayscale(.6)}.mine{outline:4px solid var(--mint);outline-offset:2px}
 .zone{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;background:#d8f7ee;color:#0d7a5f}.zone.no{background:#eee;color:#888}
 .own{display:flex;gap:12px;align-items:center;background:#eefaf6;border-radius:18px;padding:12px 16px;margin:10px 0}.own>:first-child{width:52px!important;height:52px!important;max-width:52px;flex:none}.own>span:last-child{flex:1;font-size:17px;line-height:1.55}
-.tgear{cursor:pointer;border:0;font:inherit;font-weight:900;background:#fff;color:var(--deep);box-shadow:0 4px 0 #d6ecf7}.team{display:flex;gap:14px;align-items:center;background:#fff7df;border-radius:24px;padding:14px 18px}.team>:first-child{width:64px;flex:none}.team b{font-size:20px;color:var(--deep)}.team p{margin:4px 0 0;font-size:16px;line-height:1.55}.teamline{background:#fff7df;border-radius:999px;padding:10px 18px;font-weight:900;color:#7a5a00;margin:0 0 14px;text-align:center}@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(255,127,97,.9),0 4px 0 #d9583c;transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(255,127,97,0),0 4px 0 #d9583c;transform:scale(1.06)}}.blink{animation:blink 1s ease-in-out infinite;background:var(--coral)!important;color:#fff!important}.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
+.tgear{cursor:pointer;border:0;font:inherit;font-weight:900;background:#fff;color:var(--deep);box-shadow:0 4px 0 #d6ecf7}.team{display:flex;gap:14px;align-items:center;background:#fff7df;border-radius:24px;padding:14px 18px}.team>:first-child{width:64px;flex:none}.team b{font-size:20px;color:var(--deep)}.team p{margin:4px 0 0;font-size:16px;line-height:1.55}.teamline{background:#fff7df;border-radius:999px;padding:10px 18px;font-weight:900;color:#7a5a00;margin:0 0 14px;text-align:center}@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(255,127,97,.9),0 4px 0 #d9583c;transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(255,127,97,0),0 4px 0 #d9583c;transform:scale(1.06)}}.blink{animation:blink 1s ease-in-out infinite;background:var(--coral)!important;color:#fff!important}.goals{background:#eef8ff;border:3px solid #cfe9fb;border-radius:24px;padding:14px 18px}.goals b{font-size:22px;color:var(--deep)}.goals ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.goals li{display:flex;gap:12px;align-items:center;font-size:17px}.goals li>:first-child{width:40px;height:40px;flex:none}.tag.y{background:#fff1bf}.tag.p{background:#ffe1ec}.tag.g{background:#d8f7ee}
 .fb{padding:14px 18px;border-radius:20px;font-weight:900;margin-top:10px}
 .fb.ok{background:#d8f7ee;color:#137a56}.fb.no{background:#ffe3e3;color:#c23d3d}
 .dish{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
@@ -321,6 +321,11 @@ const SHOPS=[
 const TH=['理財態度、動機與行為','貨幣與銀行','收入與工作','儲蓄與投資','支出與信貸','消費者權利與責任','財務規劃','保障與風險'];
 /* 上傳到 Google 試算表：老師在 Google 表單「取得預先填入的連結」，每格填入代號 CLASS、GROUP、POINTS、SPEND、BADGES、REWARD、REFLECT、DETAIL，再把連結貼在下面 */
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSc0i49tRJYAr6KBRWp-DPXu4qZWY0gKDVycwfhy-DN7LIdB5Q/viewform?usp=pp_url&entry.995798284=CLASS&entry.1886422504=GROUP&entry.248663570=POINTS&entry.607246078=SPEND&entry.666985924=BADGES&entry.198103616=REWARD&entry.1900058178=REFLECT&entry.1267655600=DETAIL';
+function formPost(){const u=uploadUrl();if(!u)return null;const x=new URL(u);const body=new URLSearchParams();for(const [k,v] of x.searchParams)if(k.startsWith('entry.'))body.append(k,v);x.pathname=x.pathname.replace(/viewform$/,'formResponse');return {url:x.origin+x.pathname,body}}
+async function submitNow(btn){const f=formPost();if(!f)return;const msg=$('upMsg');btn.disabled=true;btn.textContent='上傳中…';
+ if(!navigator.onLine){btn.disabled=false;btn.textContent='再試一次';msg.innerHTML='<b style="color:var(--bad)">未連接網絡，請連上 Wi-Fi 後再試。</b>';return}
+ try{await fetch(f.url,{method:'POST',mode:'no-cors',body:f.body});S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();confetti();render()}
+ catch(e){btn.disabled=false;btn.textContent='再試一次';msg.innerHTML='<b style="color:var(--bad)">上傳失敗，請檢查網絡後再試。</b>'}}
 function uploadUrl(){
  const base=FORM_URL||S.cfg.form||'';if(!base)return '';
  const b=badges(),r=S.reflect||{},tot=budget('dinner')+budget('gift'),used=spent('dinner')+spent('gift');
@@ -394,7 +399,7 @@ const QS=[
  {t:6,g:6,q:'全組有 $1000：晚餐 $600、手信 $300、儲蓄 $100。儲蓄佔百分之幾？',o:['10%','30%','60%'],a:0,e:'$100 ÷ $1000 = 10%。'}
 
 ];
-const BADGES=[['star','格價達人','比較3個晚餐選擇及2件手信'],['coin','找贖神算','自己正確計算找贖'],['bag','精明消費者','晚餐和手信都沒有超支'],['gift','送禮有心人','買了一份送給別人的手信'],['piggy','儲蓄之星','剩餘金額達到儲蓄目標']];
+const BADGES=[['star','格價達人','比較2個晚餐選擇或2件手信'],['coin','找贖神算','自己正確計算找贖'],['bag','精明消費者','晚餐和手信都沒有超支'],['piggy','儲蓄之星','剩餘金額達到儲蓄目標']];
 const DEF={setup:{group:'',cls:'4A',members:6,names:'',own:0,zone:''},cfg:{dinner:200,gift:80},v:2,menu:[],pick:null,change:null,compare:[],gcmp:[],gpick:null,checks:[false,false,false],rc:[false,false,false],plan:null,txns:[],quiz:{},qpick:{},qi:0,reflect:null,view:'home'};
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEF)}
@@ -421,14 +426,14 @@ const say=(t,cls='')=>`<div class="tip ${cls}">${MAS('bob')}<div class="bubble">
 function badges(){
  const tot=budget('dinner')+budget('gift'),left=tot-spent('dinner')-spent('gift');
  const hasD=allOwn()||S.txns.some(x=>x.type==='dinner'),hasG=S.txns.some(x=>x.type==='gift');
- return [S.menu.length>=3&&S.gcmp.length>=2,!!(S.change&&S.change.ok),hasD&&hasG&&spent('dinner')<=budget('dinner')&&spent('gift')<=budget('gift'),S.txns.some(x=>x.type==='gift'&&x.who&&x.who!=='自己'),hasD&&hasG&&left>=Math.max(S.plan||0,tot*.05)];
+ return [S.menu.length>=2||S.gcmp.length>=2,!!(S.change&&S.change.ok),hasD&&hasG&&spent('dinner')<=budget('dinner')&&spent('gift')<=budget('gift'),hasD&&hasG&&left>=Math.max(S.plan||0,tot*.05)];
 }
 function virtues(){
  const b=badges(),r=S.reflect||{};
- return [['仁愛','heart',[[b[3],'買了一份送給別人的手信'],[r.use==='捐給保育基金／慈善機構','反思時選擇把剩餘的錢捐出']]],
- ['智慧','octo',[[b[0],'比較3個晚餐選擇及2件手信'],[b[1],'自己正確計算找贖'],[S.plan!=null,'訂立儲蓄目標']]],
- ['節制','piggy',[[S.checks.every(Boolean)&&!!S.calm,'完成「購物前三問」'],[b[2],'晚餐和手信都沒有超支'],[b[4],'剩餘金額達到儲蓄目標']]],
- ['公義','receipt',[[S.rc.every(Boolean),'完成「收據三檢查」'],[!!S.reflect,'誠實完成回程反思']]]].map(([n,i,c])=>({n,i,c,v:c.filter(x=>x[0]).length,m:c.length}));
+ return [['仁愛','heart',[[S.txns.some(x=>x.type==='gift'&&x.who&&x.who!=='自己'),'買了一份送給別人的手信'],[r.use==='捐給保育基金／慈善機構','反思時選擇把剩餘的錢捐出']]],
+ ['智慧','octo',[[b[0],'比較2個晚餐選擇或2件手信'],[b[1],'自己正確計算找贖'],[S.plan!=null,'訂立儲蓄目標']]],
+ ['節制','piggy',[[S.checks.every(Boolean)&&!!S.calm,'完成「購物前三問」'],[b[2],'晚餐和手信都沒有超支'],[b[3],'剩餘金額達到儲蓄目標']]],
+ ['公義','receipt',[[S.rc.every(Boolean),'完成「收據三檢查」'],[!!S.reflect,'誠實完成回程反思']]]].map(([n,i,c])=>({n,i,c,v:c.filter(x=>x[0]).length*10,m:c.length}));
 }
 function points(){
  let p=Math.min(S.menu.length,3)*5+(S.pick!=null?10:0)+(S.change&&S.change.ok?15:0)+Math.min(S.gcmp.length,3)*5+(S.gpick!=null?10:0)+(S.checks.every(Boolean)?10:0)+Math.min(S.txns.length,5)*5+Object.values(S.quiz).filter(Boolean).length*5+(S.reflect?20:0)+(S.plan!=null?10:0)+S.rc.filter(Boolean).length*5;
@@ -530,6 +535,12 @@ home(){
  <p class="note" style="margin:0">自備晚餐的同學不用晚餐預算，晚餐預算只計算在園內買晚餐的人數。</p>
  <p class="note" style="margin:0">每一關都要全組合作：一起討論、輪流操作 iPad。</p>
  <p class="muted" id="sSum" style="margin:0">每人晚餐 ${money(S.cfg.dinner)}、手信 ${money(S.cfg.gift)}。全組合共：晚餐 ${money(budget('dinner'))}（${eaters()} 人在園內買）、手信 ${money(budget('gift'))}。</p>
+ <div class="goals"><b class="hand">本次活動的學習目標</b><ol>
+ <li>${ic('think')}<span>分辨「需要」與「想要」，作出明智的消費決定。</span></li>
+ <li>${ic('piggy')}<span>按預算計劃用錢，學會「先儲蓄，後消費」。</span></li>
+ <li>${ic('shop')}<span>比較不同選擇的價錢和價值，做個精明消費者。</span></li>
+ <li>${ic('receipt')}<span>正確計算找贖及核對收據，保障自己的權益。</span></li>
+ <li>${ic('dolphin')}<span>與組員合作討論，尊重和聆聽別人的意見。</span></li></ol></div>
  <button class="pri" id="sSave">出發！</button>
  <button class="ghost" id="rstOpen" style="margin-top:4px">🗑 清除記錄，重新開始（老師用）</button></div>
  <details class="card" id="tBox" style="margin-top:20px"><summary><b>⚙ 老師設定（清除記錄、預算、解鎖關卡、備份）</b></summary>
@@ -639,8 +650,8 @@ result(){
   <div class="rtop"><p class="muted" style="margin:0">${esc(S.setup.cls)} · ${esc(S.setup.group||'未登記小組')} 的成果</p><h2 class="hand" style="margin:2px 0 8px;font-size:34px;color:var(--deep)">完成 ${n} / ${MIS.length} 關</h2><div class="prog">${MIS.map(m=>`<i class="${m[4]()?'d':''}"></i>`).join('')}</div></div>
   <div class="rstat2">${stat('已用',money(used),'var(--ink)','bag')}${stat('剩餘',money(left),left<0?'var(--bad)':'var(--ok)','coin')}${stat('儲蓄目標',S.plan!=null?money(S.plan):'未定','var(--coral)','piggy')}</div></div>
  <div class="card"><h3 class="rh">徽章 <span class="tag y">${got} / ${BADGES.length}</span></h3><div class="rbad2">${BADGES.map((x,i)=>`<div class="rb ${b[i]?'on':''}"><span>${ic(x[0])}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}</div></div>
- <div class="card"><h3 class="rh">學校獎勵計劃 <span class="note">每完成一項建議 +1 分，最終分數由老師決定</span></h3><div class="rvir2">${vs.map(x=>`<div class="rv2 ${x.v?'on':''}"><div class="rvh"><span>${ic(x.i)}</span><b>${x.n}</b><em>+${x.v}</em></div><ul>${x.c.map(([ok,t])=>`<li class="${ok?'y':''}">${ok?'✓':'○'} ${t}</li>`).join('')}</ul></div>`).join('')}</div></div>
- <div class="card rcopy">${uploadUrl()?`<a class="btn pri" id="up" href="${esc(uploadUrl())}" target="_blank" rel="noopener">${S.uploaded?'再上傳一次':'上傳成果給老師'}</a><span class="note" id="upMsg">${S.uploaded?'✓ 已於 '+esc(S.uploaded)+' 開啟上傳表格。':'按下後會開啟表格，資料已自動填好，請按「提交」。'}</span>`:''}<button class="${uploadUrl()?'ghost':'pri'}" id="cp">複製成果</button><span id="cpMsg" class="note">${uploadUrl()?'':'回程時按一下，再貼到老師指定的表格。'}</span><details><summary class="note">查看文字</summary><pre>${esc(summary())}</pre></details></div>
+ <div class="card"><h3 class="rh">學校獎勵計劃 <span class="note">每完成一項加 10 分，最終分數由老師決定</span></h3><div class="rvir2">${vs.map(x=>`<div class="rv2 ${x.v?'on':''}"><div class="rvh"><span>${ic(x.i)}</span><b>${x.n}</b><em>+${x.v}</em></div><ul>${x.c.map(([ok,t])=>`<li class="${ok?'y':''}">${ok?'✓':'○'} ${t}</li>`).join('')}</ul></div>`).join('')}</div></div>
+ <div class="card rcopy">${uploadUrl()?`<button class="pri ${S.uploaded?'':'blink'}" id="upNow">${S.uploaded?'再提交一次':'提交成果給老師'}</button><span class="note" id="upMsg">${S.uploaded?'<b style="color:var(--ok)">✓ 已於 '+esc(S.uploaded)+' 提交成果。</b>':'按一下就會直接把成果交給老師，不用另外開表格。'}</span>`:''}<button class="${uploadUrl()?'ghost':'pri'}" id="cp">複製成果</button><span id="cpMsg" class="note">${uploadUrl()?'':'回程時按一下，再貼到老師指定的表格。'}</span><details><summary class="note">查看文字</summary><pre>${esc(summary())}</pre></details></div>
  </div>`;
 },
 info(){
@@ -683,6 +694,7 @@ const HERO=`<svg viewBox="0 0 520 330" role="img" aria-label="海洋公園插圖
 </svg>`;
 $('bubbles').innerHTML=Array.from({length:14},(_,i)=>{const s=8+Math.random()*26;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${10+Math.random()*14}s;animation-delay:${-Math.random()*20}s"></i>`}).join('');
 document.addEventListener('click',e=>{
+ if(e.target.closest('#upNow')){submitNow(e.target.closest('#upNow'));return}
  const up=e.target.closest('#up');if(up){S.uploaded=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});save();setTimeout(render,300);return}
  const t=e.target.closest('button,[data-go],[data-lock]');if(!t)return;
  const d=t.dataset;
