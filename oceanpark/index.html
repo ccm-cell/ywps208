@@ -42,8 +42,8 @@ input,select,textarea{min-height:52px;border:3px solid var(--line);border-radius
 #splash.out{opacity:0;pointer-events:none}
 #splash .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 5s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
-#splash .sg{display:flex;flex-direction:column;align-items:center;gap:3vh}
-#splash .sg img{height:min(24vh,34vw);width:auto;max-width:80vw;justify-self:center;display:block;opacity:0;border-radius:18px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%)}
+#splash .sg{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3vw}
+#splash .sg img{height:min(26vh,22vw);width:auto;max-width:46vw;justify-self:center;display:block;opacity:0;border-radius:18px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%)}
 #splash .sg .big{grid-column:1/-1;height:min(27vh,36vw);max-width:80vw}
 #splash .on{animation:fadeUp 1.4s ease-out forwards}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
